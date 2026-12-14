@@ -73,13 +73,6 @@
                   "kind": "scalar"
                 }
               },
-              "name": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "user_id": {
                 "nullable": false,
                 "type": {
@@ -110,9 +103,6 @@
               "fields": {
                 "id": {
                   "column": "id"
-                },
-                "name": {
-                  "column": "name"
                 },
                 "user_id": {
                   "column": "user_id"
@@ -547,13 +537,6 @@
                   "kind": "scalar"
                 }
               },
-              "name": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "registered_date": {
                 "nullable": false,
                 "type": {
@@ -610,9 +593,6 @@
                 },
                 "id": {
                   "column": "id"
-                },
-                "name": {
-                  "column": "name"
                 },
                 "registered_date": {
                   "column": "registered_date"
@@ -710,13 +690,6 @@
                   "kind": "scalar"
                 }
               },
-              "name": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "user_id": {
                 "nullable": false,
                 "type": {
@@ -747,9 +720,6 @@
               "fields": {
                 "id": {
                   "column": "id"
-                },
-                "name": {
-                  "column": "name"
                 },
                 "user_id": {
                   "column": "user_id"
@@ -792,8 +762,29 @@
                   "kind": "scalar"
                 }
               },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "password": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "phone": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "refreshToken": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -838,8 +829,17 @@
                 "id": {
                   "column": "id"
                 },
+                "name": {
+                  "column": "name"
+                },
+                "password": {
+                  "column": "password"
+                },
                 "phone": {
                   "column": "phone"
+                },
+                "refreshToken": {
+                  "column": "refreshToken"
                 },
                 "role": {
                   "column": "role"
@@ -870,11 +870,6 @@
                     "expression": "autoincrement()",
                     "kind": "function"
                   },
-                  "nullable": false
-                },
-                "name": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "user_id": {
@@ -1285,11 +1280,6 @@
                   },
                   "nullable": false
                 },
-                "name": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
                 "registered_date": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -1431,11 +1421,6 @@
                   },
                   "nullable": false
                 },
-                "name": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
                 "user_id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -1520,10 +1505,25 @@
                   },
                   "nullable": false
                 },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "password": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "phone": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "refreshToken": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "role": {
                   "codecId": "pg/text@1",
@@ -1585,7 +1585,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "fba717d749a6ac8926e19cf68ef71d51832f05464678c3d8b38e798b2f91f4ac"
+    "storageHash": "fab05989b97a78c926a3d7be859f9110be67c682087237c0a47d7e78d01cb5b3"
   },
   "execution": {
     "executionHash": "484adde38ee329d5eb2b6d7e7d53b7dbf0aa998e2c53f22bacbdb6cb3ea7511c",

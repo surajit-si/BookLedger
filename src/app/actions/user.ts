@@ -1,0 +1,119 @@
+"use server";
+
+import { db } from "@/prisma/db";
+import actionError from "@/utils/actionError";
+import actionResponse from "@/utils/actionResponse";
+import { generateAccessToken } from "@/utils/generateAccessToken";
+import { generateRefreshToken } from "@/utils/generateRefreshToken";
+import { hashPassword } from "@/utils/hashPassword";
+import verifyPassword from "@/utils/verifyPassword";
+import { cookies } from "next/headers";
+
+//create-user
+export async function createUser(FormData: FormData) {
+  try {
+    const name = FormData.get("name") as string;
+    const email = FormData.get("email") as string;
+    const password = FormData.get("password") as string;
+    const address = FormData.get("address") as string;
+    const phone = FormData.get("phone") as string;
+
+    //name
+    if (!name) {
+      return new actionError(400, "Name is required");
+    }
+
+    //phone
+    if (!phone) {
+      return new actionError(400, "Phone is required");
+    }
+
+    //address
+    if (!address) {
+      return new actionError(400, "Address is required");
+    }
+
+    //password
+    if (!password) {
+      return new actionError(400, "Password is required");
+    }
+
+    const hashed = await hashPassword(password);
+    //cheak if password is null or empty
+    if (typeof hashed !== "string") {
+      return new actionError(500, "Password is null or hashed failed");
+    }
+
+    const user = await db.orm.public.User.create({
+      address,
+      name,
+      password: hashed,
+      phone,
+      email,
+    });
+
+    return new actionResponse(201, user);
+  } catch (err) {
+    return new actionError(
+      500,
+      err instanceof Error ? err.message : "Internal Server Error",
+    );
+  }
+}
+
+//Login
+export async function loginUser(FormData: FormData) {
+  try {
+    const phone = FormData.get("phone") as string;
+    const password = FormData.get("password") as string;
+
+    //phone
+    if (!phone) {
+      return new actionError(400, "Phone is required");
+    }
+
+    //password
+    if (!password) {
+      return new actionError(400, "Password is required");
+    }
+
+    //get user
+    const user = await db.orm.public.User.first({ phone: phone });
+    if (!user) {
+      return new actionError(400, "Invalid credentials");
+    }
+    //check password
+    if (!(await verifyPassword(password, user.password))) {
+      return new actionError(401, "Invalid password");
+    }
+
+    //cookie
+    const cookieStore = await cookies();
+    //set cookies
+    const accessToken = await generateAccessToken(user.id);
+    const refreshToken = await generateRefreshToken(user.id);
+
+    //save token to db
+    await db.orm.public.User.where({ id: user.id }).update({
+      refreshToken,
+    });
+
+    //set cookie
+    cookieStore.set("accessToken", accessToken, {
+      expires: new Date(Date.now() + 1 * 60 * 60 * 1000), // 1 hour
+      httpOnly: true,
+    });
+
+    cookieStore.set("refreshToken", refreshToken, {
+      expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 Days
+    });
+
+    //return data
+    return new actionResponse(200, user);
+  } catch (err) {
+    return new actionError(
+      500,
+      err instanceof Error ? err.message : "Internal Server Error",
+    );
+  }
+}

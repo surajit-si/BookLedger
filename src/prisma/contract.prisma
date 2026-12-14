@@ -22,7 +22,6 @@ model Member {
   card_number         String    @unique
   user_id             Int
   user                User      @relation(fields: [user_id],references: [id])
-  name                String
   course              String
   renewal_date        DateTime  @default(now())
   registered_date     DateTime  @default(now())
@@ -32,14 +31,12 @@ model Staff {
   id                  Int       @id @default(autoincrement())
   user_id             Int
   user                User      @relation(fields: [user_id],references: [id])
-  name                String
 }
 
 model Admin {
   id                  Int       @id @default(autoincrement())
   user_id             Int
   user                User      @relation(fields: [user_id],references: [id])
-  name                String
 }
 
 enum role {
@@ -52,8 +49,11 @@ model User {
   id                  Int       @id @default(autoincrement())
   phone               String    @unique
   email               String?   @unique
+  name                String
   address             String
   role                role?
+  password            String
+  refreshToken        String?
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @default(now())   @onUpdate(now())
 }
@@ -90,3 +90,4 @@ model Category {
   createdAt DateTime           @default(now()) @onCreate(now())
   updatedAt           DateTime  @default(now())   @onUpdate(now())
 }
+
