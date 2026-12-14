@@ -1,0 +1,92 @@
+// use prisma-8
+
+model Book {
+  id                  Int        @id   @default(autoincrement())
+  title               String    
+  author_id           Int      
+  author              Author     @relation(fields: [author_id],references: [id]) 
+  publisher_id        Int?
+  publisher           Publisher? @relation(fields: [publisher_id],references: [id])
+  category_id         Int?
+  category            Category?  @relation(fields: [category_id],references: [id])
+  quantity            Int        @default(0)
+  isbn                String?
+  language            String?
+  publication_year    Int?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @default(now())   @onUpdate(now())
+}
+
+model Member {
+  id                  Int       @id @default(autoincrement())
+  card_number         String    @unique
+  user_id             Int
+  user                User      @relation(fields: [user_id],references: [id])
+  name                String
+  course              String
+  renewal_date        DateTime  @default(now())
+  registered_date     DateTime  @default(now())
+}
+
+model Staff {
+  id                  Int       @id @default(autoincrement())
+  user_id             Int
+  user                User      @relation(fields: [user_id],references: [id])
+  name                String
+}
+
+model Admin {
+  id                  Int       @id @default(autoincrement())
+  user_id             Int
+  user                User      @relation(fields: [user_id],references: [id])
+  name                String
+}
+
+enum role {
+  MEMBER
+  STAFF
+  ADMIN
+}
+
+model User {
+  id                  Int       @id @default(autoincrement())
+  phone               String    @unique
+  email               String?   @unique
+  address             String
+  role                role?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @default(now())   @onUpdate(now())
+}
+
+model BorrowRecord {
+  id                  Int       @id @default(autoincrement())
+  borrower_id         Int
+  book_id             Int
+  checkout_date       DateTime  @default(now())
+  return_date         DateTime
+  due_date            DateTime
+}
+
+model Author {
+  id        Int                @id @default(autoincrement())
+  name      String             @unique
+  books     Book[]
+  createdAt DateTime           @default(now()) @onCreate(now())
+  updatedAt DateTime           @default(now())   @onUpdate(now())
+}
+
+model Publisher {
+  id        Int                @id @default(autoincrement())
+  name      String             @unique
+  published_books     Book[]
+  createdAt DateTime           @default(now()) @onCreate(now())
+  updatedAt           DateTime  @default(now())   @onUpdate(now())
+}
+
+model Category {
+  id        Int     @id  @default(autoincrement())
+  name      String  @unique
+  books     Book[]
+  createdAt DateTime           @default(now()) @onCreate(now())
+  updatedAt           DateTime  @default(now())   @onUpdate(now())
+}
