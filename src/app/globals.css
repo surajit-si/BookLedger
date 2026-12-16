@@ -1,1 +1,24 @@
 @import "tailwindcss";
+
+@theme {
+  /* Surfaces */
+  --color-canvas: #f6f7f9;
+  --color-surface: #ffffff;
+
+  /* Borders — faded but visible, layered light -> strong */
+  --color-border-light: #e3e8ef;
+  --color-border: #c9d2de;
+  --color-border-strong: #a7b4c4;
+
+  /* Text / accent */
+  --color-ink: #14181f;
+  --color-muted: #687385;
+  --color-accent: #1e4f9c;
+  --color-accent-soft: #dbe7f5;
+
+  /* Outer shadows */
+  --shadow-soft: 0 1px 2px rgb(20 28 45 / 0.05), 0 6px 16px -6px rgb(20 28 45 / 0.1);
+  --shadow-outer:
+    0 1px 2px rgb(20 28 45 / 0.04), 0 2px 6px rgb(20 28 45 / 0.05),
+    0 16px 36px -16px rgb(20 28 45 / 0.18);
+}

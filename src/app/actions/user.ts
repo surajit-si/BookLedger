@@ -136,3 +136,54 @@ export async function getUser() {
     );
   }
 }
+
+//give role
+export async function giveRank(FormData: FormData) {
+  try {
+    const userId = FormData.get("userId") as string;
+    const role = FormData.get("role") as string;
+
+    //verify firlds
+    if (!userId) {
+      return new actionError(400, "User ID is required");
+    }
+    if (role !== "ADMIN" && role !== "STAFF" && role !== "MEMBER") {
+      return new actionError(
+        400,
+        "Role is required and must be one of ADMIN, STAFF, MEMBER",
+      );
+    }
+
+    //verify user
+    const res = await verifyUser();
+    if (res.success === false) {
+      return new actionError(res.status, res.reason);
+    }
+    //verify user's role
+    if (res.user.role !== "ADMIN" && res.user.role !== "STAFF") {
+      return new actionError(403, "You do not have permission to give role");
+    }
+
+    // Staff can't give admin or staff role
+    if ((role === "ADMIN" || role === "STAFF") && res.user.role === "STAFF") {
+      return new actionError(403, "You cannot give admin or staff role");
+    }
+
+    //get user for role
+    const roledUser = await db.orm.public.User.where({
+      id: Number(userId),
+    }).first();
+
+    if (!roledUser) {
+      return new actionError(400, "User not found for giving role");
+    }
+
+    //give role
+    await db.orm.public.User.where({ id: roledUser.id }).update({ role: role });
+  } catch (err) {
+    return new actionError(
+      500,
+      err instanceof Error ? err.message : "Internal Server Error",
+    );
+  }
+}
