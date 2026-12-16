@@ -7,6 +7,7 @@ import { generateAccessToken } from "@/utils/generateAccessToken";
 import { generateRefreshToken } from "@/utils/generateRefreshToken";
 import { hashPassword } from "@/utils/hashPassword";
 import verifyPassword from "@/utils/verifyPassword";
+import verifyUser from "@/utils/verifyUser";
 import { cookies } from "next/headers";
 
 //create-user
@@ -61,7 +62,7 @@ export async function createUser(FormData: FormData) {
   }
 }
 
-//Login
+//login-user
 export async function loginUser(FormData: FormData) {
   try {
     const phone = FormData.get("phone") as string;
@@ -110,6 +111,24 @@ export async function loginUser(FormData: FormData) {
 
     //return data
     return new actionResponse(200, user);
+  } catch (err) {
+    return new actionError(
+      500,
+      err instanceof Error ? err.message : "Internal Server Error",
+    );
+  }
+}
+
+//get-user
+export async function getUser() {
+  try {
+    const res = await verifyUser();
+    //check if user verified
+    if (res.success === false) {
+      return new actionError(res.status, res.reason);
+    }
+
+    return new actionResponse(200, res.user);
   } catch (err) {
     return new actionError(
       500,
