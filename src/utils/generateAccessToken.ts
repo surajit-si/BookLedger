@@ -11,6 +11,7 @@ export async function generateAccessToken(id: number) {
 
   const h = await new jose.SignJWT(payload)
     .setExpirationTime(process.env.ACCESS_TOKEN_EXP as string)
+    .setProtectedHeader({ alg: "HS256" })
     .sign(encodedKey);
   return h;
 }

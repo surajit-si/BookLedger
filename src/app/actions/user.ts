@@ -11,14 +11,20 @@ import verifyUser from "@/utils/verifyUser";
 import { cookies } from "next/headers";
 
 //create-user
-export async function createUser(FormData: FormData) {
+export async function createUser({
+  name,
+  address,
+  email,
+  password,
+  phone,
+}: {
+  name: string;
+  email?: string;
+  password: string;
+  address: string;
+  phone: string;
+}) {
   try {
-    const name = FormData.get("name") as string;
-    const email = FormData.get("email") as string;
-    const password = FormData.get("password") as string;
-    const address = FormData.get("address") as string;
-    const phone = FormData.get("phone") as string;
-
     //name
     if (!name) {
       return new actionError(400, "Name is required");
@@ -39,6 +45,21 @@ export async function createUser(FormData: FormData) {
       return new actionError(400, "Password is required");
     }
 
+    console.log(email);
+
+    // Check for duplicate email/phone to return proper 409 Conflict errors
+    if (email) {
+      const existingEmail = await db.orm.public.User.first({ email });
+      if (existingEmail) {
+        return new actionError(409, "Email already exists");
+      }
+    }
+
+    const existingPhone = await db.orm.public.User.first({ phone });
+    if (existingPhone) {
+      return new actionError(409, "Phone number already exists");
+    }
+
     const hashed = await hashPassword(password);
     //cheak if password is null or empty
     if (typeof hashed !== "string") {
@@ -53,7 +74,7 @@ export async function createUser(FormData: FormData) {
       email,
     });
 
-    return new actionResponse(201, user);
+    return new actionResponse(201, { id: user.id });
   } catch (err) {
     return new actionError(
       500,
@@ -63,7 +84,7 @@ export async function createUser(FormData: FormData) {
 }
 
 //login-user
-export async function loginUser(FormData: FormData) {
+/* export async function loginUser(FormData: FormData) {
   try {
     const phone = FormData.get("phone") as string;
     const password = FormData.get("password") as string;
@@ -83,6 +104,7 @@ export async function loginUser(FormData: FormData) {
     if (!user) {
       return new actionError(400, "Invalid credentials");
     }
+
     //check password
     if (!(await verifyPassword(password, user.password))) {
       return new actionError(401, "Invalid password");
@@ -117,7 +139,7 @@ export async function loginUser(FormData: FormData) {
       err instanceof Error ? err.message : "Internal Server Error",
     );
   }
-}
+} */
 
 //get-user
 export async function getUser() {
@@ -159,6 +181,7 @@ export async function giveRank(FormData: FormData) {
     if (res.success === false) {
       return new actionError(res.status, res.reason);
     }
+
     //verify user's role
     if (res.user.role !== "ADMIN" && res.user.role !== "STAFF") {
       return new actionError(403, "You do not have permission to give role");
