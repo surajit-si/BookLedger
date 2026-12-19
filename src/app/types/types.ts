@@ -4,9 +4,7 @@ export type UserType = {
   createdAt: Date;
   updatedAt: Date;
   address: string;
-  email: string | null;
-  password: string;
+  email?: string | null;
   phone: string;
-  refreshToken: string | null;
   role: "MEMBER" | "STAFF" | "ADMIN" | null;
 };

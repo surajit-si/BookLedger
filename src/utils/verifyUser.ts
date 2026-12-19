@@ -25,7 +25,18 @@ export default async function verifyUser(): Promise<
     //find the user
     const user = await db.orm.public.User.where({
       id: Number(result.payload.id),
-    }).first();
+    })
+      .select(
+        "id",
+        "name",
+        "email",
+        "role",
+        "createdAt",
+        "updatedAt",
+        "phone",
+        "address",
+      )
+      .first();
 
     if (!user) {
       return { success: false, reason: "User Not Exists", status: 401 };

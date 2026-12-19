@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-interface userType {
+export interface userType {
   name: string;
   id: number;
   email?: string;
@@ -17,6 +17,8 @@ const userSlice = createSlice({
   initialState,
   reducers: {
     setUser: (state, action) => {
+      console.log(action.payload);
+
       return action.payload;
     },
   },
