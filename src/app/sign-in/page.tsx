@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { Eye } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useToast } from "../hooks/useToast";
 
 export default function SignInPage() {
+  const { show: showToast } = useToast();
+
   const router = useRouter();
-  const [successMessage, setSuccessMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -20,19 +21,31 @@ export default function SignInPage() {
       });
 
       if (response.ok) {
-        setSuccessMessage("Signed in successfully!");
-        setErrorMessage("");
+        showToast({
+          title: "Signed in successfully",
+          type: "success",
+          duration: 3000,
+          children: <p>You signed in to your account.</p>,
+        });
         setTimeout(() => {
           router.push("/");
         }, 1000);
       } else {
         const errorData = await response.json();
-        setErrorMessage(errorData.error || "Invalid credentials");
-        setSuccessMessage("");
+        showToast({
+          title: "Login failed",
+          type: "danger",
+          duration: 3000,
+          children: <p>{errorData.message || "Something went wrong"}</p>,
+        });
       }
     } catch {
-      setErrorMessage("Error signing in. Please try again.");
-      setSuccessMessage("");
+      showToast({
+        title: `Error signing in.`,
+        type: "danger",
+        duration: 3000,
+        children: <p>Please try again</p>,
+      });
     }
   };
 
@@ -59,18 +72,6 @@ export default function SignInPage() {
         </button>
 
         <h2 className="text-xl font-bold text-ink mb-6 text-center">Sign in</h2>
-
-        {successMessage && (
-          <p className="mb-4 text-sm text-green-600 text-center font-medium">
-            {successMessage}
-          </p>
-        )}
-
-        {errorMessage && (
-          <p className="mb-4 text-sm text-red-600 text-center font-medium">
-            {errorMessage}
-          </p>
-        )}
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div>

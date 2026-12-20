@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { loginUser } from "@/app/actions/user";
 import ApiError from "@/utils/ApiError";
 import { db } from "@/prisma/db";
 import verifyPassword from "@/utils/verifyPassword";

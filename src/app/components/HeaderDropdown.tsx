@@ -4,13 +4,15 @@ import { useState, useEffect, useRef } from "react";
 import { User } from "lucide-react";
 import { handleClickOutside } from "./clickOutside";
 import { useRouter } from "next/navigation";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import { userType } from "@/store/slice/userSlice";
+import { useToast } from "../hooks/useToast";
 
 export function HeaderDropdown() {
   const user = useSelector((s: RootState) => s.userReducer) as userType | null;
-  const dispatch = useDispatch();
+
+  const { show: showToast } = useToast();
 
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -26,7 +28,17 @@ export function HeaderDropdown() {
     if (!res.ok) {
       alert("logout unsuccessful");
     }
-    window.location.reload();
+
+    showToast({
+      title: "Logout Successful",
+      type: "success",
+      children: <p>Reloading in 1 sec.</p>,
+      duration: 1200,
+    });
+
+    setTimeout(() => {
+      window.location.reload();
+    }, 1500);
   };
 
   useEffect(() => {
@@ -71,7 +83,12 @@ export function HeaderDropdown() {
               </span>
             )}
           </div>
-          <p className="font-medium text-ink mb-3">Guest</p>
+
+          {user ? (
+            <p className="font-medium text-ink mb-3">{user.name}</p>
+          ) : (
+            <p className="font-medium text-ink mb-3">Guest</p>
+          )}
 
           {user == null || user == undefined ? (
             <div className="guestDropdownButtonContainer">

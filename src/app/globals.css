@@ -10,8 +10,13 @@
   --color-border: #c9d2de;
   --color-border-strong: #a7b4c4;
 
-  /* Danger */
-  --color-danger: #b91c1c;
+  /* Status / Feedback colors */
+  --color-danger: #ef4444;
+  --color-danger-subtle: #1c1414;
+  --color-success: #22c55e;
+  --color-success-subtle: #141c18;
+  --color-info: #3b82f6;
+  --color-info-subtle: #141824;
 
   /* Text / accent */
   --color-ink: #14181f;

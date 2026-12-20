@@ -1,44 +1,67 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Eye } from "lucide-react";
-import { redirect, useRouter } from "next/navigation";
+import { useToast } from "@/app/hooks/useToast";
 
 export default function SignUpPage() {
   const router = useRouter();
-  const [successMessage, setSuccessMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const { show: showToast } = useToast();
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
 
     try {
+      const formData = new FormData(e.currentTarget);
+      // If email is empty, remove it so the backend can treat it as null
+      const email = (formData.get("email") as string | null)?.trim();
+      if (!email) {
+        formData.delete("email");
+      }
       const response = await fetch("/api/v1/create-user", {
         method: "POST",
         body: formData,
       });
 
       if (response.ok) {
-        setSuccessMessage("Account created successfully!");
-        setErrorMessage("");
+        showToast({
+          title: "Success",
+          type: "success",
+          duration: 3000,
+          children: <p>Account created successfully!</p>,
+        });
+
+        showToast({
+          title: "Sign-In",
+          type: "info",
+          duration: 3000,
+          children: <p>Sign-In to continue.</p>,
+        });
         setTimeout(() => {
-          redirect("/sign-in");
+          router.push("/sign-in");
         }, 1000);
       } else {
         const errorData = await response.json();
-        setErrorMessage(errorData.error || "Error creating account");
-        setSuccessMessage("");
+        showToast({
+          title: "Error",
+          type: "danger",
+          duration: 3000,
+          children: <p>{errorData.error || "Error creating account"}</p>,
+        });
       }
     } catch {
-      setErrorMessage("Error creating account. Please try again.");
-      setSuccessMessage("");
+      showToast({
+        title: "Error",
+        type: "danger",
+        duration: 3000,
+        children: <p>Error creating account. Please try again.</p>,
+      });
     }
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen p-4 bg-canvas">
-      <div className="bg-surface rounded-xl border border-border shadow-outer w-full max-w-md p-6 relative">
+    <div className="flex items-center justify-center min-h-screen bg-canvas">
+      <div className="bg-surface rounded-xl border border-border shadow-xl w-full max-w-md p-6 relative">
         <button
           className="absolute top-4 right-4 w-8 h-8 rounded-full border border-border flex items-center justify-center text-muted hover:text-ink transition-colors"
           onClick={() => router.push("/")}
@@ -61,18 +84,6 @@ export default function SignUpPage() {
         <h2 className="text-xl font-bold text-ink mb-6 text-center">
           Create account
         </h2>
-
-        {successMessage && (
-          <p className="mb-4 text-sm text-green-600 text-center font-medium">
-            {successMessage}
-          </p>
-        )}
-
-        {errorMessage && (
-          <p className="mb-4 text-sm text-red-600 text-center font-medium">
-            {errorMessage}
-          </p>
-        )}
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div>
