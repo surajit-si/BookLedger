@@ -2,34 +2,17 @@
 
 import { RotateCw, Search } from "lucide-react";
 import VerifyUserItems from "./verifyUser/userVerifyItem";
+import VerifyUserModal from "./verifyUser/verifyUserModal";
+import type { VerificationRequest } from "./verifyUser/types";
 import { useState, useEffect } from "react";
 import LoadingSpinner from "./LoadingSpinner";
-
-type VerificationRequest = {
-  id: number;
-  user_id: number;
-  status: string;
-  rejection_reason?: string;
-  reviewed_by_id?: number;
-  applied_at: string;
-  reviewed_at?: string;
-  createdAt: string;
-  updatedAt: string;
-  user: {
-    name: string;
-    email: string | null;
-    id: number;
-    createdAt: Date;
-    address: string;
-    phone: string;
-  };
-};
 
 export default function VerifyUserSection() {
   const [applications, setApplications] = useState<VerificationRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [selected, setSelected] = useState<VerificationRequest | null>(null);
 
   useEffect(() => {
     const cancelled = false;
@@ -110,10 +93,18 @@ export default function VerifyUserSection() {
               key={app.id}
               name={app.user.name}
               email={app.status || "Pending"}
+              onView={() => setSelected(app)}
             />
           ))
         )}
       </div>
+
+      {selected && (
+        <VerifyUserModal
+          application={selected}
+          onClose={() => setSelected(null)}
+        />
+      )}
     </section>
   );
 }

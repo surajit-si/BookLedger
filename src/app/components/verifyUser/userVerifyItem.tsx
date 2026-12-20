@@ -16,9 +16,11 @@ const getInitials = (name: string): string => {
 export default function VerifyUserItems({
   email,
   name,
+  onView,
 }: {
   name: string;
   email: string;
+  onView: () => void;
 }) {
   const initials = getInitials(name);
 
@@ -33,7 +35,10 @@ export default function VerifyUserItems({
           <p className="text-xs text-muted">{email}</p>
         </div>
       </div>
-      <button className="text-sm text-muted flex items-center gap-1 hover:text-accent cursor-pointer">
+      <button
+        onClick={onView}
+        className="text-sm text-muted flex items-center gap-1 hover:text-accent cursor-pointer"
+      >
         <Eye className="w-4 h-4" />
         View
       </button>
