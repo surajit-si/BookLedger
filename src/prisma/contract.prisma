@@ -91,3 +91,23 @@ model Category {
   updatedAt           DateTime  @default(now())   @onUpdate(now())
 }
 
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model VerificationRequest {
+  id               Int             @id @default(autoincrement())
+  user_id          Int
+  user             User            @relation(fields: [user_id], references: [id])
+  status           VerificationStatus @default(PENDING)
+  rejection_reason String?
+  reviewed_by_id   Int?
+  reviewed_by      User?           @relation("VerificationReviewer", fields: [reviewed_by_id], references: [id])
+  applied_at       DateTime        @default(now())
+  reviewed_at      DateTime?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @default(now())   @onUpdate(now())
+}
+
