@@ -14,16 +14,34 @@ export default function Home() {
   const { show: showToast } = useToast();
   const user = useSelector((s: RootState) => s.userReducer) as userType | null;
 
-  //? if user dont have any role the verify toast
+  //? if the user is signed in and has no pending application, show the verify toast
   useEffect(() => {
-    if (user && user.role === null) {
-      showToast({
-        title: "Verify your account",
-        type: "info",
-        duration: 5000,
-        children: <VerifyToastButton />,
-      });
-    }
+    if (!user) return;
+
+    const checkApplications = async () => {
+      try {
+        const res = await fetch("/api/v1/user-application-check", {
+          credentials: "include",
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const applications = data.data ?? [];
+
+        // blank array → no pending application → prompt to verify
+        if (applications.length === 0) {
+          showToast({
+            title: "Verify your account",
+            type: "info",
+            duration: 5000,
+            children: <VerifyToastButton />,
+          });
+        }
+      } catch {
+        // network error → silently skip, no toast
+      }
+    };
+
+    void checkApplications();
   }, [user, showToast]);
 
   return (

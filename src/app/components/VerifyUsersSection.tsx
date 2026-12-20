@@ -86,7 +86,7 @@ export default function VerifyUserSection() {
         ) : error ? (
           <p className="text-sm text-danger">{error}</p>
         ) : applications.length === 0 ? (
-          <p className="text-sm text-muted">No pending applications</p>
+          <p className="text-sm text-muted ">No pending applications</p>
         ) : (
           applications.map((app) => (
             <VerifyUserItems
