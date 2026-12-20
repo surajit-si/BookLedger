@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { User } from "lucide-react";
-import { handleClickOutside } from "./clickOutside";
+import { handleClickOutside } from "../../utils/clickOutside";
 import { useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
