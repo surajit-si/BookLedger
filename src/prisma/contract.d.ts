@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'fab05989b97a78c926a3d7be859f9110be67c682087237c0a47d7e78d01cb5b3'>;
+  StorageHashBase<'a03f65382e84562548a5d51cefec9ae96d22e07213520b24c9352739e4a5a3d9'>;
 export type ExecutionHash =
-  ExecutionHashBase<'484adde38ee329d5eb2b6d7e7d53b7dbf0aa998e2c53f22bacbdb6cb3ea7511c'>;
+  ExecutionHashBase<'39d997bbc2611c7be00e0556bdd98f4c5fa1f6c92c3125fc70f206e0c3fcd343'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -279,6 +279,12 @@ type FieldTypeOverrides = {
           readonly input: 'MEMBER' | 'STAFF' | 'ADMIN';
         };
       };
+      readonly VerificationRequest: {
+        readonly status: {
+          readonly output: 'PENDING' | 'APPROVED' | 'REJECTED';
+          readonly input: 'PENDING' | 'APPROVED' | 'REJECTED';
+        };
+      };
     };
   };
 };
@@ -304,6 +310,12 @@ type ColumnTypeOverrides = {
       readonly role: {
         readonly output: 'MEMBER' | 'STAFF' | 'ADMIN';
         readonly input: 'MEMBER' | 'STAFF' | 'ADMIN';
+      };
+    };
+    readonly VerificationRequest: {
+      readonly status: {
+        readonly output: 'PENDING' | 'APPROVED' | 'REJECTED';
+        readonly input: 'PENDING' | 'APPROVED' | 'REJECTED';
       };
     };
   };
@@ -409,6 +421,20 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     readonly [RelationKeys]?: never;
   };
+  export type public_VerificationRequest = {
+    applied_at: FieldOutputTypes['public']['VerificationRequest']['applied_at'];
+    createdAt: FieldOutputTypes['public']['VerificationRequest']['createdAt'];
+    id: FieldOutputTypes['public']['VerificationRequest']['id'];
+    rejection_reason: FieldOutputTypes['public']['VerificationRequest']['rejection_reason'];
+    reviewed_at: FieldOutputTypes['public']['VerificationRequest']['reviewed_at'];
+    reviewed_by_id: FieldOutputTypes['public']['VerificationRequest']['reviewed_by_id'];
+    status: FieldOutputTypes['public']['VerificationRequest']['status'];
+    updatedAt: FieldOutputTypes['public']['VerificationRequest']['updatedAt'];
+    user_id: FieldOutputTypes['public']['VerificationRequest']['user_id'];
+    reviewed_by: public_User | null;
+    user: public_User;
+    readonly [RelationKeys]?: 'reviewed_by' | 'user';
+  };
 }
 
 export declare const models: {
@@ -422,6 +448,7 @@ export declare const models: {
     Publisher: Models.public_Publisher;
     Staff: Models.public_Staff;
     User: Models.public_User;
+    VerificationRequest: Models.public_VerificationRequest;
   };
 };
 
@@ -996,8 +1023,127 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly VerificationRequest: {
+              columns: {
+                readonly applied_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly rejection_reason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly reviewed_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly reviewed_by_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDING'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly user_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'VerificationRequest_reviewed_by_id_idx_660e1779';
+                  readonly prefix: 'VerificationRequest_reviewed_by_id_idx';
+                  readonly columns: readonly ['reviewed_by_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'VerificationRequest_user_id_idx_6c952402';
+                  readonly prefix: 'VerificationRequest_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'VerificationRequest';
+                    readonly columns: readonly ['reviewed_by_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'VerificationRequest';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
           };
           readonly valueSet: {
+            readonly VerificationStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PENDING', 'APPROVED', 'REJECTED'];
+            };
             readonly role: {
               readonly kind: 'valueSet';
               readonly values: readonly ['MEMBER', 'STAFF', 'ADMIN'];
@@ -1025,6 +1171,10 @@ type ContractBase = Omit<
     readonly Publisher: { readonly namespace: 'public' & NamespaceId; readonly model: 'Publisher' };
     readonly Staff: { readonly namespace: 'public' & NamespaceId; readonly model: 'Staff' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+    readonly VerificationRequest: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'VerificationRequest';
+    };
   };
   readonly domain: {
     readonly namespaces: {
@@ -1528,8 +1678,107 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly VerificationRequest: {
+            readonly fields: {
+              readonly applied_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly rejection_reason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reviewed_at: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly reviewed_by_id: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly user_id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly reviewed_by: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['reviewed_by_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['user_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'VerificationRequest';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly applied_at: { readonly column: 'applied_at' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly rejection_reason: { readonly column: 'rejection_reason' };
+                readonly reviewed_at: { readonly column: 'reviewed_at' };
+                readonly reviewed_by_id: { readonly column: 'reviewed_by_id' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly user_id: { readonly column: 'user_id' };
+              };
+            };
+          };
         };
         readonly enum: {
+          readonly VerificationStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDING'; readonly value: 'PENDING' },
+              { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+              { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+            ];
+          };
           readonly role: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -1540,6 +1789,11 @@ type ContractBase = Omit<
           };
         };
         readonly enumMemberTypes?: {
+          readonly VerificationStatus: readonly [
+            { readonly name: 'PENDING'; readonly value: 'PENDING' },
+            { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+            { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+          ];
           readonly role: readonly [
             { readonly name: 'MEMBER'; readonly value: 'MEMBER' },
             { readonly name: 'STAFF'; readonly value: 'STAFF' },
@@ -1668,6 +1922,18 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'User';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'VerificationRequest';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

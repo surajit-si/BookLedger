@@ -67,3 +67,17 @@
 | checkout_date | Date | Date borrowed |
 | return_date | Date | Date returned |
 | due_date | Date | Due date for return |
+
+### VerificationRequest
+| Field | Type | Description |
+|-------|------|-------------|
+| id | Int | Primary Key |
+| user_id | Int | Reference to the applying User |
+| status | String | PENDING / APPROVED / REJECTED |
+| reason | String? | User's reason for applying for verification |
+| rejection_reason | String? | Staff/Admin explanation if rejected |
+| reviewed_by_id | Int? | Staff/Admin who reviewed the request |
+| applied_at | Date | When the user applied |
+| reviewed_at | Date | When the request was reviewed |
+| createdAt | Date | Record creation time |
+| updatedAt | Date | Last update time |
