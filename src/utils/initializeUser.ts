@@ -2,12 +2,11 @@
 
 import { store } from "@/store/store";
 import { setUser as setUserAction } from "@/store/slice/userSlice";
+import { apiFetch } from "@/app/hooks/apiFetch";
 
 export default async function initializeUser() {
   try {
-    const res = await fetch("/api/v1/get-user", {
-      credentials: "include",
-    });
+    const res = await apiFetch("/api/v1/get-user");
 
     if (!res.ok) {
       store.dispatch(setUserAction(null));

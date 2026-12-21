@@ -3,20 +3,29 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/app/hooks/useToast";
+import { apiFetch } from "@/app/hooks/apiFetch";
 import type { VerificationRequest } from "./types";
 
 export default function VerifyUserModal({
   application,
   onClose,
   onApproved,
+  onRejected,
 }: {
   application: VerificationRequest;
   onClose: () => void;
   onApproved: () => void;
+  onRejected: () => void;
 }) {
   const { user } = application;
   const { show: showToast } = useToast();
   const [isApproving, setIsApproving] = useState(false);
+  const [isRejecting, setIsRejecting] = useState(false);
+
+  //? reject flow: input is hidden until Reject is pressed, starts empty
+  const [showReasonInput, setShowReasonInput] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState("");
+  const [reasonError, setReasonError] = useState(false);
 
   const handleApprove = async () => {
     if (isApproving) return;
@@ -27,9 +36,8 @@ export default function VerifyUserModal({
       // application.id → the ID of the application this modal was opened for
       body.append("applicationId", application.id);
 
-      const res = await fetch("/api/v1/approve-user", {
+      const res = await apiFetch("/api/v1/approve-user", {
         method: "POST",
-        credentials: "include",
         body,
       });
 
@@ -62,6 +70,72 @@ export default function VerifyUserModal({
       });
     } finally {
       setIsApproving(false);
+    }
+  };
+
+  const handleReject = async () => {
+    if (isRejecting) return;
+
+    //? first click on Reject only reveals the reason input
+    if (!showReasonInput) {
+      setShowReasonInput(true);
+      setReasonError(false);
+      return;
+    }
+
+    //? only call the route when the user has recorded a reason
+    if (!rejectionReason.trim()) {
+      setReasonError(true);
+      return;
+    }
+
+    setIsRejecting(true);
+    try {
+      const body = new FormData();
+      body.append("applicationId", application.id);
+      body.append("rejectionReason", rejectionReason.trim());
+
+      const res = await apiFetch("/api/v1/reject-user", {
+        method: "POST",
+        body,
+      });
+
+      if (res.ok) {
+        showToast({
+          title: "Application Rejected",
+          type: "success",
+          duration: 3000,
+          children: <p>The application of {user.name} was rejected.</p>,
+        });
+        onRejected();
+        return;
+      }
+
+      const errorData = await res.json();
+      showToast({
+        title: "Could not reject",
+        type: "danger",
+        duration: 5000,
+        children: (
+          <p>{errorData.error || errorData.message || "Please try again."}</p>
+        ),
+      });
+    } catch {
+      showToast({
+        title: "Error",
+        type: "danger",
+        duration: 3000,
+        children: <p>Something went wrong. Please try again.</p>,
+      });
+    } finally {
+      setIsRejecting(false);
+    }
+  };
+
+  //? pressing Enter inside the reason input triggers the same reject flow
+  const handleReasonKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      handleReject();
     }
   };
 
@@ -122,19 +196,44 @@ export default function VerifyUserModal({
           </div>
         </div>
 
+        {/* Rejection reason input — appears after the first Reject press, empty at first */}
+        {showReasonInput && (
+          <div className="mb-4">
+            <input
+              autoFocus
+              type="text"
+              value={rejectionReason}
+              onChange={(e) => {
+                setRejectionReason(e.target.value);
+                if (e.target.value.trim()) setReasonError(false);
+              }}
+              onKeyDown={handleReasonKeyDown}
+              placeholder="Rejection reason (required)"
+              className="w-full py-2.5 px-3 border border-border rounded-lg text-sm bg-surface placeholder:text-muted outline-none focus:border-danger"
+            />
+            {reasonError && (
+              <p className="text-xs text-danger mt-1.5">
+                Please enter a rejection reason before rejecting.
+              </p>
+            )}
+          </div>
+        )}
+
         {/* Approve / Reject buttons */}
         <div className="flex gap-3">
           <button
             onClick={handleApprove}
-            disabled={isApproving}
+            disabled={isApproving || isRejecting}
             className="flex-1 py-3.5 bg-info text-white rounded-lg text-base font-medium hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isApproving ? "Approving..." : "Approve"}
           </button>
           <button
-            className="flex-1 py-3.5 bg-danger text-white rounded-lg text-base font-medium hover:opacity-90 transition-opacity cursor-pointer"
+            onClick={handleReject}
+            disabled={isRejecting || isApproving}
+            className="flex-1 py-3.5 bg-danger text-white rounded-lg text-base font-medium hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Reject
+            {isRejecting ? "Rejecting..." : "Reject"}
           </button>
         </div>
       </div>

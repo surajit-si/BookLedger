@@ -1,13 +1,14 @@
 "use client";
 
 import { useToast } from "@/app/hooks/useToast";
+import { apiFetch } from "@/app/hooks/apiFetch";
 
 export default function VerifyToastButton() {
   const { show: showToast } = useToast();
 
   const handleVerify = async () => {
     try {
-      const res = await fetch("/api/v1/apply-verification", {
+      const res = await apiFetch("/api/v1/apply-verification", {
         method: "POST",
       });
 

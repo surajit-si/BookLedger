@@ -8,6 +8,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import { userType } from "@/store/slice/userSlice";
 import { useToast } from "../hooks/useToast";
+import { apiFetch } from "@/app/hooks/apiFetch";
 
 export function HeaderDropdown() {
   const user = useSelector((s: RootState) => s.userReducer) as userType | null;
@@ -24,7 +25,7 @@ export function HeaderDropdown() {
 
   const handleLogout = async () => {
     setIsOpen(false);
-    const res = await fetch("/api/v1/logout-user", { method: "POST" });
+    const res = await apiFetch("/api/v1/logout-user", { method: "POST" });
     if (!res.ok) {
       alert("logout unsuccessful");
     }

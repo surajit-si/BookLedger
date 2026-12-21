@@ -8,6 +8,7 @@ import ActionSection from "./components/ActionSection";
 import RefreshButton from "./components/RefreshButton";
 import VerifyUserSection from "./components/VerifyUsersSection";
 import { useToast } from "@/app/hooks/useToast";
+import { apiFetch } from "@/app/hooks/apiFetch";
 import VerifyToastButton from "./components/Toast/verifyToastButton";
 
 export default function Home() {
@@ -23,9 +24,7 @@ export default function Home() {
 
     const checkApplications = async () => {
       try {
-        const res = await fetch("/api/v1/user-application-check", {
-          credentials: "include",
-        });
+        const res = await apiFetch("/api/v1/user-application-check");
         if (!res.ok) return;
         const data = await res.json();
         const applications = data.data ?? [];

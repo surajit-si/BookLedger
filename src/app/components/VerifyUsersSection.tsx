@@ -6,6 +6,7 @@ import VerifyUserModal from "./verifyUser/verifyUserModal";
 import type { VerificationRequest } from "./verifyUser/types";
 import { useState, useEffect } from "react";
 import LoadingSpinner from "./LoadingSpinner";
+import { apiFetch } from "@/app/hooks/apiFetch";
 
 export default function VerifyUserSection() {
   const [applications, setApplications] = useState<VerificationRequest[]>([]);
@@ -19,9 +20,7 @@ export default function VerifyUserSection() {
 
     const load = async () => {
       try {
-        const res = await fetch("/api/v1/get-role-pending-applications", {
-          credentials: "include",
-        });
+        const res = await apiFetch("/api/v1/get-role-pending-applications");
 
         if (!res.ok) {
           const errorData = await res.json();
@@ -104,6 +103,10 @@ export default function VerifyUserSection() {
           application={selected}
           onClose={() => setSelected(null)}
           onApproved={() => {
+            setSelected(null);
+            handleRefresh();
+          }}
+          onRejected={() => {
             setSelected(null);
             handleRefresh();
           }}
