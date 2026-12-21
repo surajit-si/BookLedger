@@ -32,7 +32,7 @@ export default function TextToast() {
     <div className="flex items-center justify-center min-h-screen bg-canvas">
       <button
         onClick={showToast}
-        className="px-6 py-3 bg-accent text-white rounded-lg font-medium hover:bg-opacity-90 transition-colors"
+        className="px-6 py-3 bg-accent text-white rounded-lg font-medium hover:bg-accent/90 transition-colors"
       >
         Show Random Toast
       </button>

@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useToast } from "@/app/hooks/useToast";
 import { apiFetch } from "@/app/hooks/apiFetch";
 import type { VerificationRequest } from "./types";
@@ -22,10 +22,18 @@ export default function VerifyUserModal({
   const [isApproving, setIsApproving] = useState(false);
   const [isRejecting, setIsRejecting] = useState(false);
 
-  //? reject flow: input is hidden until Reject is pressed, starts empty
-  const [showReasonInput, setShowReasonInput] = useState(false);
+  //? the reason input is always visible; it starts empty and is required to reject
   const [rejectionReason, setRejectionReason] = useState("");
   const [reasonError, setReasonError] = useState(false);
+
+  //? Escape closes the modal unless a request is in flight
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !isApproving && !isRejecting) onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isApproving, isRejecting, onClose]);
 
   const handleApprove = async () => {
     if (isApproving) return;
@@ -34,7 +42,7 @@ export default function VerifyUserModal({
     try {
       const body = new FormData();
       // application.id → the ID of the application this modal was opened for
-      body.append("applicationId", application.id);
+      body.append("applicationId", String(application.id));
 
       const res = await apiFetch("/api/v1/approve-user", {
         method: "POST",
@@ -76,13 +84,6 @@ export default function VerifyUserModal({
   const handleReject = async () => {
     if (isRejecting) return;
 
-    //? first click on Reject only reveals the reason input
-    if (!showReasonInput) {
-      setShowReasonInput(true);
-      setReasonError(false);
-      return;
-    }
-
     //? only call the route when the user has recorded a reason
     if (!rejectionReason.trim()) {
       setReasonError(true);
@@ -92,7 +93,7 @@ export default function VerifyUserModal({
     setIsRejecting(true);
     try {
       const body = new FormData();
-      body.append("applicationId", application.id);
+      body.append("applicationId", String(application.id));
       body.append("rejectionReason", rejectionReason.trim());
 
       const res = await apiFetch("/api/v1/reject-user", {
@@ -105,7 +106,7 @@ export default function VerifyUserModal({
           title: "Application Rejected",
           type: "success",
           duration: 3000,
-          children: <p>The application of {user.name} was rejected.</p>,
+          children: <p>{user.name}'s application was rejected.</p>,
         });
         onRejected();
         return;
@@ -139,10 +140,16 @@ export default function VerifyUserModal({
     }
   };
 
+  const buttonClasses =
+    "flex-1 py-3.5 rounded-lg text-base font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2";
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="verify-modal-title"
     >
       <div
         className="relative w-full max-w-md bg-surface rounded-xl border border-border shadow-outer p-6"
@@ -151,7 +158,7 @@ export default function VerifyUserModal({
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-7 h-7 rounded-full border border-border flex items-center justify-center text-muted hover:text-ink transition-colors"
+          className="absolute top-4 right-4 w-7 h-7 rounded-full border border-border flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           aria-label="Close"
         >
           <X className="w-4 h-4" />
@@ -162,7 +169,12 @@ export default function VerifyUserModal({
           <div className="w-16 h-16 mx-auto rounded-full bg-accent-soft flex items-center justify-center text-lg font-bold text-accent">
             {user.name.charAt(0).toUpperCase()}
           </div>
-          <h3 className="mt-3 font-semibold text-ink text-lg">{user.name}</h3>
+          <h3
+            id="verify-modal-title"
+            className="mt-3 font-semibold text-ink text-lg"
+          >
+            {user.name}
+          </h3>
           <p className="text-xs text-muted mt-1">{application.status}</p>
         </div>
 
@@ -196,44 +208,48 @@ export default function VerifyUserModal({
           </div>
         </div>
 
-        {/* Rejection reason input — appears after the first Reject press, empty at first */}
-        {showReasonInput && (
-          <div className="mb-4">
-            <input
-              autoFocus
-              type="text"
-              value={rejectionReason}
-              onChange={(e) => {
-                setRejectionReason(e.target.value);
-                if (e.target.value.trim()) setReasonError(false);
-              }}
-              onKeyDown={handleReasonKeyDown}
-              placeholder="Rejection reason (required)"
-              className="w-full py-2.5 px-3 border border-border rounded-lg text-sm bg-surface placeholder:text-muted outline-none focus:border-danger"
-            />
-            {reasonError && (
-              <p className="text-xs text-danger mt-1.5">
-                Please enter a rejection reason before rejecting.
-              </p>
-            )}
-          </div>
-        )}
+        {/* Rejection reason — always visible, required for Reject */}
+        <div className="mb-4">
+          <label
+            htmlFor="rejection-reason"
+            className="block text-sm font-medium text-ink mb-2"
+          >
+            Rejection reason
+          </label>
+          <input
+            id="rejection-reason"
+            type="text"
+            value={rejectionReason}
+            onChange={(e) => {
+              setRejectionReason(e.target.value);
+              if (e.target.value.trim()) setReasonError(false);
+            }}
+            onKeyDown={handleReasonKeyDown}
+            placeholder="Why should this application be rejected?"
+            className="w-full py-2.5 px-3 border border-border rounded-lg text-sm bg-surface placeholder:text-muted outline-none focus:border-danger focus:ring-1 focus:ring-danger"
+          />
+          {reasonError && (
+            <p className="text-xs text-danger mt-1.5">
+              A rejection reason is required.
+            </p>
+          )}
+        </div>
 
         {/* Approve / Reject buttons */}
         <div className="flex gap-3">
           <button
             onClick={handleApprove}
             disabled={isApproving || isRejecting}
-            className="flex-1 py-3.5 bg-info text-white rounded-lg text-base font-medium hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className={`${buttonClasses} bg-info text-white hover:bg-info/90`}
           >
-            {isApproving ? "Approving..." : "Approve"}
+            {isApproving ? "Approving…" : "Approve"}
           </button>
           <button
             onClick={handleReject}
             disabled={isRejecting || isApproving}
-            className="flex-1 py-3.5 bg-danger text-white rounded-lg text-base font-medium hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className={`${buttonClasses} bg-danger text-white hover:bg-danger/90`}
           >
-            {isRejecting ? "Rejecting..." : "Reject"}
+            {isRejecting ? "Rejecting…" : "Reject"}
           </button>
         </div>
       </div>

@@ -48,19 +48,16 @@ export function Toast({
   const styles = {
     success: {
       border: "border-success",
-      bg: "bg-surface",
       bar: "bg-success",
       icon: "text-success",
     },
     danger: {
       border: "border-danger",
-      bg: "bg-surface",
       bar: "bg-danger",
       icon: "text-danger",
     },
     info: {
       border: "border-info",
-      bg: "bg-surface",
       bar: "bg-info",
       icon: "text-info",
     },
@@ -76,7 +73,7 @@ export function Toast({
       exit={{ x: 100, opacity: 0 }}
       transition={{ type: "spring", stiffness: 400, damping: 30 }}
       style={{ width: "380px", maxWidth: "calc(100vw - 2rem)" }}
-      className={`rounded-xl border-2 ${currentStyle.border} ${currentStyle.bg} bg-opacity-90 backdrop-blur-sm text-black p-4 shadow-xl flex flex-col gap-3 overflow-hidden pointer-events-auto`}
+      className={`rounded-xl border-2 ${currentStyle.border} bg-surface/90 backdrop-blur-sm text-ink p-4 shadow-xl flex flex-col gap-3 overflow-hidden pointer-events-auto`}
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
@@ -101,7 +98,7 @@ export function Toast({
         </div>
         <button
           onClick={onClose}
-          className="text-gray-400 hover:text-black transition-colors cursor-pointer p-1"
+          className="text-muted hover:text-ink transition-colors cursor-pointer p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
           aria-label="Close toast"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

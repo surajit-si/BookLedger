@@ -27,7 +27,13 @@ export function HeaderDropdown() {
     setIsOpen(false);
     const res = await apiFetch("/api/v1/logout-user", { method: "POST" });
     if (!res.ok) {
-      alert("logout unsuccessful");
+      showToast({
+        title: "Logout failed",
+        type: "danger",
+        children: <p>Something went wrong. Please try again.</p>,
+        duration: 3000,
+      });
+      return;
     }
 
     showToast({
@@ -103,7 +109,7 @@ export function HeaderDropdown() {
                 Sign In
               </button>
               <button
-                className="w-full py-3 mt-3 bg-accent text-white rounded-lg font-medium hover:bg-opacity-90 transition-colors text-sm shadow-sm"
+                className="w-full py-3 mt-3 bg-accent text-white rounded-lg font-medium hover:bg-accent/90 transition-colors text-sm shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 onClick={() => {
                   router.push("/sign-up");
                   setIsOpen(false);

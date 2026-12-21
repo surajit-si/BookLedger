@@ -4,9 +4,10 @@ import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import { userType } from "@/store/slice/userSlice";
-import ActionSection from "./components/ActionSection";
 import RefreshButton from "./components/RefreshButton";
-import VerifyUserSection from "./components/VerifyUsersSection";
+import AdminPanel from "./components/adminPanel";
+import LoadingSpinner from "./components/LoadingSpinner";
+import StaffPanel from "./components/staffPanel";
 import { useToast } from "@/app/hooks/useToast";
 import { apiFetch } from "@/app/hooks/apiFetch";
 import VerifyToastButton from "./components/Toast/verifyToastButton";
@@ -46,17 +47,25 @@ export default function Home() {
     void checkApplications();
   }, [user, showToast]);
 
+  //? user is null → still loading the session → show the spinner
+  if (user === null) {
+    return (
+      <>
+        <RefreshButton />
+        <main className="flex-1 p-8 bg-canvas">
+          <LoadingSpinner className="mt-24" />
+        </main>
+      </>
+    );
+  }
+
   return (
     <>
       <RefreshButton />
       <main className="flex-1 p-8 bg-canvas">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Actions Section */}
-          <ActionSection />
-
-          {/* Verify Users Section */}
-          <VerifyUserSection />
-        </div>
+        {/*? role-based panels: admin sees the admin panel, staff sees the staff panel */}
+        {user.role === "ADMIN" && <AdminPanel />}
+        {user.role === "STAFF" && <StaffPanel />}
       </main>
     </>
   );

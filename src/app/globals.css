@@ -12,11 +12,11 @@
 
   /* Status / Feedback colors */
   --color-danger: #ef4444;
-  --color-danger-subtle: #1c1414;
+  --color-danger-subtle: #fdecec;
   --color-success: #22c55e;
-  --color-success-subtle: #141c18;
+  --color-success-subtle: #ecf8f0;
   --color-info: #3b82f6;
-  --color-info-subtle: #141824;
+  --color-info-subtle: #eaf1fc;
 
   /* Text / accent */
   --color-ink: #14181f;
@@ -30,7 +30,4 @@
   --shadow-outer:
     0 1px 2px rgb(20 28 45 / 0.04), 0 2px 6px rgb(20 28 45 / 0.05),
     0 16px 36px -16px rgb(20 28 45 / 0.18);
-  /* Centered profile button shadow with visible color */
-  --shadow-profile:
-    0 0 10px 2px rgb(30 79 159 / 0.5), 0 0 4px 1px rgb(30 79 159 / 0.3);
 }

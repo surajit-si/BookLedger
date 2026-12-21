@@ -156,7 +156,7 @@ export default function SignUpPage() {
 
           <button
             type="submit"
-            className="w-full py-4 mt-2 bg-accent text-white rounded-xl font-medium hover:bg-opacity-90 transition-colors text-base"
+            className="w-full py-4 mt-2 bg-accent text-white rounded-xl font-medium hover:bg-accent/90 transition-colors text-base"
           >
             Sign up
           </button>

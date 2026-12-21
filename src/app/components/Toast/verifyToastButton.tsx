@@ -41,13 +41,13 @@ export default function VerifyToastButton() {
 
   return (
     <div className="flex flex-col gap-3 w-full">
-      <p className="text-sm text-gray-600">Please verify your account</p>
+      <p className="text-sm text-muted">No pending applications found</p>
       <div className="flex justify-end">
         <button
           onClick={handleVerify}
-          className="px-3 py-1.5 bg-info text-white text-xs rounded-md hover:bg-info/90 transition-colors font-medium cursor-pointer"
+          className="px-3 py-1.5 bg-info text-white text-xs rounded-md hover:bg-info/90 transition-colors font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info"
         >
-          Verify
+          Verify your account
         </button>
       </div>
     </div>
