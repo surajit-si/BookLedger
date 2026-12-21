@@ -17,10 +17,18 @@ export default async function verifyUser(): Promise<
 
     const key = new TextEncoder().encode(process.env.ACCESS_TOKEN_KEY);
 
-    const result: jose.JWTVerifyResult<{ id: string }> = await jose.jwtVerify(
-      accessToken,
-      key,
-    );
+    let result: jose.JWTVerifyResult<{ id: string }>;
+    try {
+      result = await jose.jwtVerify(accessToken, key);
+    } catch (err) {
+      // expired or invalid token → treat as unauthenticated, not a server error
+      const code = (err as { code?: string })?.code;
+      const reason =
+        code === "ERR_JWT_EXPIRED"
+          ? "Access Token Expired. Please sign in again."
+          : "Access Token is invalid. Please sign in again.";
+      return { success: false, reason, status: 401 };
+    }
 
     //find the user
     const user = await db.orm.public.User.where({

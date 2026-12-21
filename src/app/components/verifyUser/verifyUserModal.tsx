@@ -1,16 +1,69 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useState } from "react";
+import { useToast } from "@/app/hooks/useToast";
 import type { VerificationRequest } from "./types";
 
 export default function VerifyUserModal({
   application,
   onClose,
+  onApproved,
 }: {
   application: VerificationRequest;
   onClose: () => void;
+  onApproved: () => void;
 }) {
   const { user } = application;
+  const { show: showToast } = useToast();
+  const [isApproving, setIsApproving] = useState(false);
+
+  const handleApprove = async () => {
+    if (isApproving) return;
+    setIsApproving(true);
+
+    try {
+      const body = new FormData();
+      // application.id → the ID of the application this modal was opened for
+      body.append("applicationId", application.id);
+
+      const res = await fetch("/api/v1/approve-user", {
+        method: "POST",
+        credentials: "include",
+        body,
+      });
+
+      if (res.ok) {
+        showToast({
+          title: "User Approved",
+          type: "success",
+          duration: 3000,
+          children: <p>{user.name} is now a member.</p>,
+        });
+        onApproved();
+        return;
+      }
+
+      const errorData = await res.json();
+      showToast({
+        title: "Could not approve",
+        type: "danger",
+        duration: 5000,
+        children: (
+          <p>{errorData.error || errorData.message || "Please try again."}</p>
+        ),
+      });
+    } catch {
+      showToast({
+        title: "Error",
+        type: "danger",
+        duration: 3000,
+        children: <p>Something went wrong. Please try again.</p>,
+      });
+    } finally {
+      setIsApproving(false);
+    }
+  };
 
   return (
     <div
@@ -36,9 +89,7 @@ export default function VerifyUserModal({
             {user.name.charAt(0).toUpperCase()}
           </div>
           <h3 className="mt-3 font-semibold text-ink text-lg">{user.name}</h3>
-          <p className="text-xs text-muted mt-1">
-            {application.status}
-          </p>
+          <p className="text-xs text-muted mt-1">{application.status}</p>
         </div>
 
         {/* Details */}
@@ -74,9 +125,11 @@ export default function VerifyUserModal({
         {/* Approve / Reject buttons */}
         <div className="flex gap-3">
           <button
-            className="flex-1 py-3.5 bg-info text-white rounded-lg text-base font-medium hover:opacity-90 transition-opacity cursor-pointer"
+            onClick={handleApprove}
+            disabled={isApproving}
+            className="flex-1 py-3.5 bg-info text-white rounded-lg text-base font-medium hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Approve
+            {isApproving ? "Approving..." : "Approve"}
           </button>
           <button
             className="flex-1 py-3.5 bg-danger text-white rounded-lg text-base font-medium hover:opacity-90 transition-opacity cursor-pointer"

@@ -103,6 +103,10 @@ export default function VerifyUserSection() {
         <VerifyUserModal
           application={selected}
           onClose={() => setSelected(null)}
+          onApproved={() => {
+            setSelected(null);
+            handleRefresh();
+          }}
         />
       )}
     </section>

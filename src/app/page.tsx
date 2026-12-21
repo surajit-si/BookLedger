@@ -14,9 +14,12 @@ export default function Home() {
   const { show: showToast } = useToast();
   const user = useSelector((s: RootState) => s.userReducer) as userType | null;
 
-  //? if the user is signed in and has no pending application, show the verify toast
+  //? toast only when: user is signed in, role is null, and the check returns a blank array
   useEffect(() => {
     if (!user) return;
+
+    //? already has a role (MEMBER/STAFF/ADMIN) → never show the verify toast
+    if (user.role !== null) return;
 
     const checkApplications = async () => {
       try {
