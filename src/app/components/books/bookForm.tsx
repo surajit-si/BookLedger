@@ -404,22 +404,13 @@ export default function BookForm({
 
     setIsSubmitting(true);
     try {
+      //? send ids only — the DB stores author_id / publisher_id / category_id,
+      //? not names. author_id is NOT NULL, so a selected author is required.
       const data: Omit<BookItem, "id"> = {
         title: form.title.trim(),
-        author: selectedAuthor?.name || "",
-        //? send the real DB id when the selection came from the API
-        //? (legacy id 0 sentinels are not sent)
-        ...(selectedAuthor && selectedAuthor.id > 0
-          ? { authorId: selectedAuthor.id }
-          : {}),
-        ...(selectedPublisher && selectedPublisher.id > 0
-          ? { publisherId: selectedPublisher.id }
-          : {}),
-        publisher: selectedPublisher?.name || "",
-        ...(selectedCategory && selectedCategory.id > 0
-          ? { categoryId: selectedCategory.id }
-          : {}),
-        category: selectedCategory?.name || "",
+        authorId: selectedAuthor?.id ?? 0,
+        publisherId: selectedPublisher?.id ?? undefined,
+        categoryId: selectedCategory?.id ?? undefined,
         //? fall back to 0 to match the DB default, not 1
         quantity: Number(form.quantity) || 0,
         isbn: form.isbn.trim() || undefined,

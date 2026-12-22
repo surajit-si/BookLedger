@@ -1,7 +1,8 @@
 export type BookItem = {
   id: number;
   title: string;
-  author: string;
+  //? name strings are no longer sent/returned — only ids
+  author?: string;
   authorId?: number;
   publisherId?: number;
   categoryId?: number;
