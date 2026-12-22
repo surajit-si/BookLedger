@@ -55,7 +55,13 @@ export default function BooksPanel() {
       fd.append("authorId", String(data.authorId));
     }
     fd.append("publisher", data.publisher || "");
+    if (data.publisherId != null) {
+      fd.append("publisherId", String(data.publisherId));
+    }
     fd.append("category", data.category || "");
+    if (data.categoryId != null) {
+      fd.append("categoryId", String(data.categoryId));
+    }
     fd.append("quantity", String(data.quantity || 1));
     fd.append("isbn", data.isbn || "");
     fd.append("language", data.language || "");

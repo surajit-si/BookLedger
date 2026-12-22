@@ -385,7 +385,13 @@ export default function BookForm({
         ...(selectedAuthor && selectedAuthor.id > 0
           ? { authorId: selectedAuthor.id }
           : {}),
+        ...(selectedPublisher && selectedPublisher.id > 0
+          ? { publisherId: selectedPublisher.id }
+          : {}),
         publisher: selectedPublisher?.name || "",
+        ...(selectedCategory && selectedCategory.id > 0
+          ? { categoryId: selectedCategory.id }
+          : {}),
         category: selectedCategory?.name || "",
         quantity: Number(form.quantity) || 1,
         isbn: form.isbn.trim() || undefined,

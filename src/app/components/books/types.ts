@@ -3,6 +3,8 @@ export type BookItem = {
   title: string;
   author: string;
   authorId?: number;
+  publisherId?: number;
+  categoryId?: number;
   publisher?: string;
   category?: string;
   quantity: number;
