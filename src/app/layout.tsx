@@ -5,6 +5,7 @@ import "./globals.css";
 import Link from "next/link";
 import StoreProvider from "@/store/storeProvider";
 import { ToastProvider, ToastContainer } from "@/app/hooks/useToast";
+import RefreshButton from "./components/RefreshButton";
 
 export const metadata: Metadata = {
   title: "BookLedger",
@@ -22,12 +23,10 @@ export default function RootLayout({
         <ToastProvider>
           <body className="min-h-full flex flex-col bg-canvas text-ink">
             <header className="bg-surface border-b border-border px-8 py-4 flex items-center justify-between shadow-soft">
+              <RefreshButton />
               <div className="flex items-center gap-2">
                 <BookOpen className="w-6 h-6 text-accent" />
-                <Link
-                  href={"/"}
-                  className="font-bold text-xl tracking-tight"
-                >
+                <Link href={"/"} className="font-bold text-xl tracking-tight">
                   BookLedger
                 </Link>
               </div>

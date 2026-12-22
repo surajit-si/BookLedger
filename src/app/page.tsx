@@ -51,7 +51,6 @@ export default function Home() {
   if (user === null) {
     return (
       <>
-        <RefreshButton />
         <main className="flex-1 p-8 bg-canvas">
           <LoadingSpinner className="mt-24" />
         </main>
