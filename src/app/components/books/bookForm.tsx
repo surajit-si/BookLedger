@@ -99,28 +99,30 @@ function SearchableCreateSelector({
     onSelect({ id: 0, name });
   };
 
-  //? fetch the full option list once, on the first input focus
-  const triggerLoad = () => {
-    if (loadOptions && !didFetch.current) {
-      didFetch.current = true;
-      setLoading(true);
-      loadOptions()
-        .then((fetched) => {
-          setItems((prev) => {
-            const names = new Set(prev.map((i) => i.name.toLowerCase()));
-            return [...prev, ...fetched.filter((f) => !names.has(f.name.toLowerCase()))];
-          });
-        })
-        .catch(() => {
-          //? network/auth failure: leave whatever is in the list; the empty-state message covers it
-        })
-        .finally(() => setLoading(false));
-    }
+  //? load (or re-load) the full option list; merge in without clobbering typed-in entries
+  const runLoad = () => {
+    if (!loadOptions || loading) return;
+    setLoading(true);
+    loadOptions()
+      .then((fetched) => {
+        setItems((prev) => {
+          const names = new Set(prev.map((i) => i.name.toLowerCase()));
+          return [...prev, ...fetched.filter((f) => !names.has(f.name.toLowerCase()))];
+        });
+      })
+      .catch(() => {
+        //? network/auth failure: leave whatever is in the list; the empty-state message covers it
+      })
+      .finally(() => setLoading(false));
   };
 
+  //? first input focus: load once
   const handleFocus = () => {
     setIsOpen(true);
-    triggerLoad();
+    if (!didFetch.current) {
+      didFetch.current = true;
+      runLoad();
+    }
   };
 
   return (
@@ -150,7 +152,7 @@ function SearchableCreateSelector({
             <button
               type="button"
               onClick={() => {
-                triggerLoad();
+                runLoad();
                 setIsOpen(true);
               }}
               className="px-3 py-2.5 border-l-0 border border-border rounded-r-lg bg-surface text-accent hover:bg-accent/50 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
