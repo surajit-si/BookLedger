@@ -294,6 +294,78 @@ export default function BookForm({
     throw new Error(`create-auther ${res.status}`);
   };
 
+  const loadPublishers = async (): Promise<Option[]> => {
+    const res = await apiFetch("/api/v1/get-publishers");
+    if (!res.ok) throw new Error(`get-publishers ${res.status}`);
+    const body = (await res.json()) as { statusCode: number; data: Option[] };
+    return body.data;
+  };
+
+  const createPublisher = async (
+    name: string,
+    items: Option[],
+  ): Promise<Option | null> => {
+    const matchIn = (list: Option[]) =>
+      list.find((i) => i.name.toLowerCase() === name.toLowerCase()) ?? null;
+    const fd = new FormData();
+    fd.append("name", name);
+    const res = await apiFetch("/api/v1/create-publisher", {
+      method: "POST",
+      body: fd,
+    });
+    if (res.ok) {
+      const body = (await res.json()) as { data: { publisher: Option } };
+      //? the route's exists-check is exact-match, so a case-different name
+      //? creates a duplicate row → prefer the stored entry when one matches
+      return matchIn(items) ?? body.data.publisher;
+    }
+    if (res.status === 400) {
+      //? name already exists → select the stored entry (case-insensitive match)
+      const existing = matchIn(items);
+      if (existing) return existing;
+      //? in-memory list may be empty (initial fetch failed) → re-fetch and match
+      const fetched = await loadPublishers().catch(() => [] as Option[]);
+      return matchIn(fetched);
+    }
+    throw new Error(`create-publisher ${res.status}`);
+  };
+
+  const loadCategories = async (): Promise<Option[]> => {
+    const res = await apiFetch("/api/v1/get-categories");
+    if (!res.ok) throw new Error(`get-categories ${res.status}`);
+    const body = (await res.json()) as { statusCode: number; data: Option[] };
+    return body.data;
+  };
+
+  const createCategory = async (
+    name: string,
+    items: Option[],
+  ): Promise<Option | null> => {
+    const matchIn = (list: Option[]) =>
+      list.find((i) => i.name.toLowerCase() === name.toLowerCase()) ?? null;
+    const fd = new FormData();
+    fd.append("name", name);
+    const res = await apiFetch("/api/v1/create-category", {
+      method: "POST",
+      body: fd,
+    });
+    if (res.ok) {
+      const body = (await res.json()) as { data: { category: Option } };
+      //? the route's exists-check is exact-match, so a case-different name
+      //? creates a duplicate row → prefer the stored entry when one matches
+      return matchIn(items) ?? body.data.category;
+    }
+    if (res.status === 400) {
+      //? name already exists → select the stored entry (case-insensitive match)
+      const existing = matchIn(items);
+      if (existing) return existing;
+      //? in-memory list may be empty (initial fetch failed) → re-fetch and match
+      const fetched = await loadCategories().catch(() => [] as Option[]);
+      return matchIn(fetched);
+    }
+    throw new Error(`create-category ${res.status}`);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -427,6 +499,8 @@ export default function BookForm({
             label="Publisher"
             selected={selectedPublisher}
             onSelect={setSelectedPublisher}
+            loadOptions={loadPublishers}
+            createOption={createPublisher}
           />
 
           {/* Category */}
@@ -434,6 +508,8 @@ export default function BookForm({
             label="Category"
             selected={selectedCategory}
             onSelect={setSelectedCategory}
+            loadOptions={loadCategories}
+            createOption={createCategory}
           />
 
           <div className="flex gap-3 pt-2">
