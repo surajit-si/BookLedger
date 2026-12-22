@@ -7,6 +7,7 @@ import LoadingSpinner from "../LoadingSpinner";
 import BookList from "./bookList";
 import BookForm from "./bookForm";
 import type { BookItem } from "./types";
+import { useToast } from "@/app/hooks/useToast";
 
 const BOOKS_ENDPOINT = "/api/v1/books";
 const GET_BOOKS_ENDPOINT = "/api/v1/get-books";
@@ -15,8 +16,7 @@ const CREATE_BOOK_ENDPOINT = "/api/v1/create-book";
 export default function BooksPanel() {
   const [books, setBooks] = useState<BookItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const { show: showToast } = useToast();
   const [showAddForm, setShowAddForm] = useState(false);
 
   //? silent: true keeps the current list visible while refetching in the background
@@ -27,7 +27,14 @@ export default function BooksPanel() {
       const data = await res.json();
       setBooks(data.data ?? []);
     } catch {
-      if (!silent) setError("Couldn't load books");
+      if (!silent) {
+        showToast({
+          title: "Failed to load books",
+          type: "danger",
+          duration: 3000,
+          children: <p>Please try again later.</p>,
+        });
+      }
     }
   };
 
@@ -41,13 +48,18 @@ export default function BooksPanel() {
         const data = await res.json();
         setBooks(data.data ?? []);
       } catch {
-        setError("Couldn't load books");
+        showToast({
+          title: "Failed to load books",
+          type: "danger",
+          duration: 3000,
+          children: <p>Please try again later.</p>,
+        });
       } finally {
         setIsLoading(false);
       }
     };
     void loadInitial();
-  }, []);
+  }, [showToast]);
 
   const buildBody = (data: Omit<BookItem, "id">) => {
     const fd = new FormData();
@@ -74,19 +86,30 @@ export default function BooksPanel() {
   };
 
   const handleAdd = async (data: Omit<BookItem, "id">) => {
-    setError(null);
-    setSuccess(null);
     try {
       const res = await apiFetch(CREATE_BOOK_ENDPOINT, {
         method: "POST",
         body: buildBody(data),
       });
-      if (!res.ok) throw new Error("Failed to add book");
-      setSuccess("Book added.");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || "Failed to add book");
+      }
+      showToast({
+        title: "Book added",
+        type: "success",
+        duration: 3000,
+        children: <p>The book was created successfully.</p>,
+      });
       setShowAddForm(false);
       await loadBooks(true);
-    } catch {
-      setError("Couldn't add the book");
+    } catch (e) {
+      showToast({
+        title: "Couldn't add the book",
+        type: "danger",
+        duration: 3000,
+        children: <p>{e instanceof Error ? e.message : "Please try again."}</p>,
+      });
     }
   };
 
@@ -136,10 +159,6 @@ export default function BooksPanel() {
         </div>
       )}
 
-      {/* Status banner */}
-      {error && <p className="mb-4 text-sm text-danger">{error}</p>}
-      {success && <p className="mb-4 text-sm text-success">{success}</p>}
-
       {/* Books list */}
       <div className="mt-6">
         {isLoading ? (
@@ -158,14 +177,20 @@ export default function BooksPanel() {
           <BookList
             books={books}
             onEdit={() => {
-              setError(
-                "Edit book is available via the three-dot menu on each row.",
-              );
+              showToast({
+                title: "Not available",
+                type: "info",
+                duration: 3000,
+                children: <p>Edit book is available via the three-dot menu on each row.</p>,
+              });
             }}
             onRemove={() => {
-              setError(
-                "Remove book is available via the three-dot menu on each row.",
-              );
+              showToast({
+                title: "Not available",
+                type: "info",
+                duration: 3000,
+                children: <p>Remove book is available via the three-dot menu on each row.</p>,
+              });
             }}
           />
         )}
