@@ -9,6 +9,9 @@ import BookForm from "./bookForm";
 import type { BookItem } from "./types";
 
 const BOOKS_ENDPOINT = "/api/v1/books";
+const GET_BOOKS_ENDPOINT = "/api/v1/get-books";
+//? create-book route not built yet — point this at it when it lands
+const CREATE_BOOK_ENDPOINT = "";
 
 export default function BooksPanel() {
   const [books, setBooks] = useState<BookItem[]>([]);
@@ -20,7 +23,7 @@ export default function BooksPanel() {
   //? silent: true keeps the current list visible while refetching in the background
   const loadBooks = async (silent = false) => {
     try {
-      const res = await apiFetch(BOOKS_ENDPOINT);
+      const res = await apiFetch(GET_BOOKS_ENDPOINT);
       if (!res.ok) throw new Error("Failed to load books");
       const data = await res.json();
       setBooks(data.data ?? []);
@@ -34,7 +37,7 @@ export default function BooksPanel() {
   useEffect(() => {
     const loadInitial = async () => {
       try {
-        const res = await apiFetch(BOOKS_ENDPOINT);
+        const res = await apiFetch(GET_BOOKS_ENDPOINT);
         if (!res.ok) throw new Error("Failed to load books");
         const data = await res.json();
         setBooks(data.data ?? []);
@@ -62,7 +65,9 @@ export default function BooksPanel() {
     if (data.categoryId != null) {
       fd.append("categoryId", String(data.categoryId));
     }
-    fd.append("quantity", String(data.quantity || 1));
+    //? keep a legitimate 0 (matches the DB default); only a missing value
+    //? falls back to 1
+    fd.append("quantity", data.quantity != null ? String(data.quantity) : "1");
     fd.append("isbn", data.isbn || "");
     fd.append("language", data.language || "");
     fd.append("publicationYear", data.publicationYear || "");
@@ -73,7 +78,7 @@ export default function BooksPanel() {
     setError(null);
     setSuccess(null);
     try {
-      const res = await apiFetch(BOOKS_ENDPOINT, {
+      const res = await apiFetch(CREATE_BOOK_ENDPOINT, {
         method: "POST",
         body: buildBody(data),
       });

@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import type { BookItem } from "./types";
 import { apiFetch } from "@/app/hooks/apiFetch";
 import LoadingSpinner from "../LoadingSpinner";
+import { useToast } from "@/app/hooks/useToast";
 
 type BookFormProps = {
   title: string;
@@ -232,7 +233,7 @@ export default function BookForm({
 }: BookFormProps) {
   const isEditMode = mode === "edit";
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
+  const { show: showToast } = useToast();
   const [form, setForm] = useState<{
     title: string;
     quantity: string;
@@ -240,7 +241,8 @@ export default function BookForm({
     language: string;
   }>({
     title: "",
-    quantity: "1",
+    //? default 0 to match the DB default for Book.quantity
+    quantity: "0",
     isbn: "",
     language: "",
   });
@@ -378,10 +380,25 @@ export default function BookForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setFormError(null);
 
+    //? required: title (and the DB's NOT NULL author)
     if (!form.title.trim()) {
-      setFormError("Title is required");
+      showToast({
+        title: "Title is required",
+        type: "danger",
+        duration: 3000,
+        children: <p>Enter a book title before adding.</p>,
+      });
+      return;
+    }
+
+    if (!selectedAuthor) {
+      showToast({
+        title: "Author is required",
+        type: "danger",
+        duration: 3000,
+        children: <p>Pick an author (or add one) before adding.</p>,
+      });
       return;
     }
 
@@ -403,7 +420,8 @@ export default function BookForm({
           ? { categoryId: selectedCategory.id }
           : {}),
         category: selectedCategory?.name || "",
-        quantity: Number(form.quantity) || 1,
+        //? fall back to 0 to match the DB default, not 1
+        quantity: Number(form.quantity) || 0,
         isbn: form.isbn.trim() || undefined,
         language: form.language || undefined,
       };
@@ -431,8 +449,6 @@ export default function BookForm({
           <X className="w-4 h-4" />
         </button>
       </div>
-
-      {formError && <p className="mb-4 text-sm text-danger">{formError}</p>}
 
       {!isEditMode || selectedBook ? (
         <form onSubmit={handleSubmit} className="space-y-4">
