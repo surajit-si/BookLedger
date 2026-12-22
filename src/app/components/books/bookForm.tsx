@@ -3,6 +3,7 @@
 import { Check, Loader2, X, Search, Plus } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import type { BookItem } from "./types";
+import { apiFetch } from "@/app/hooks/apiFetch";
 
 type BookFormProps = {
   title: string;
@@ -248,6 +249,34 @@ export default function BookForm({
     }
   };
 
+  const loadAuthors = async (): Promise<Option[]> => {
+    const res = await apiFetch("/api/v1/get-authors");
+    if (!res.ok) throw new Error(`get-authors ${res.status}`);
+    const body = (await res.json()) as { statusCode: number; data: Option[] };
+    return body.data;
+  };
+
+  const createAuthor = async (
+    name: string,
+    items: Option[],
+  ): Promise<Option | null> => {
+    const fd = new FormData();
+    fd.append("name", name);
+    const res = await apiFetch("/api/v1/create-auther", {
+      method: "POST",
+      body: fd,
+    });
+    if (res.ok) {
+      const body = (await res.json()) as { data: { author: Option } };
+      return body.data.author;
+    }
+    if (res.status === 400) {
+      //? name already exists → select the existing entry (case-insensitive match)
+      return items.find((i) => i.name.toLowerCase() === name.toLowerCase()) ?? null;
+    }
+    throw new Error(`create-auther ${res.status}`);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -367,6 +396,8 @@ export default function BookForm({
             label="Author"
             selected={selectedAuthor}
             onSelect={setSelectedAuthor}
+            loadOptions={loadAuthors}
+            createOption={createAuthor}
           />
 
           {/* Publisher */}
