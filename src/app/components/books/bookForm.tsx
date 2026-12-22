@@ -146,8 +146,11 @@ function SearchableCreateSelector({
             className="flex-1 py-2.5 px-3 border border-border rounded-l-lg text-sm bg-surface placeholder:text-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent"
           />
           {loading ? (
-            <div className="flex items-center justify-center px-3 py-2.5 border-l-0 border border-border rounded-r-lg bg-surface">
-              <LoadingSpinner size={16} />
+            <div
+              className="flex items-center justify-center px-3 py-2.5 border-l-0 border border-border rounded-r-lg bg-surface text-muted"
+              aria-label="Loading options"
+            >
+              <Loader2 className="w-4 h-4 animate-spin" />
             </div>
           ) : (
             <button
@@ -190,8 +193,8 @@ function SearchableCreateSelector({
         {isOpen && (
           <div className="absolute z-10 w-full mt-1 bg-surface border border-border rounded-lg shadow-md max-h-64 overflow-y-auto">
             {loading && filtered.length === 0 ? (
-              <div className="px-3 py-2">
-                <LoadingSpinner size={16} />
+              <div className="py-1.5">
+                <LoadingSpinner size={12} compact />
               </div>
             ) : filtered.length === 0 ? (
               <div className="px-3 py-2 text-sm text-muted">

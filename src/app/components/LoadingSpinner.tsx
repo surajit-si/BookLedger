@@ -9,6 +9,7 @@ type LoadingSpinnerProps = {
   color?: string;
   speed?: number;
   className?: string;
+  compact?: boolean;
 };
 
 export default function LoadingSpinner({
@@ -18,13 +19,16 @@ export default function LoadingSpinner({
   color = "#3b82f6",
   speed = 2,
   className,
+  compact = false,
 }: LoadingSpinnerProps) {
   const w = widthProp ?? size ?? 40;
   const h = heightProp ?? size ?? 40;
 
   return (
     <div
-      className={`${className} flex flex-col items-center justify-center gap-3`}
+      className={`${
+        compact ? "flex items-center justify-center" : "flex flex-col items-center justify-center gap-3"
+      } ${className ?? ""}`}
     >
       <motion.div
         className="flex items-center justify-center"
@@ -43,19 +47,21 @@ export default function LoadingSpinner({
           ease: "easeInOut",
         }}
       />
-      <motion.span
-        className="text-sm font-medium text-ink"
-        animate={{
-          opacity: [0.65, 1, 1, 0.65],
-        }}
-        transition={{
-          duration: speed,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      >
-        Loading...
-      </motion.span>
+      {!compact && (
+        <motion.span
+          className="text-sm font-medium text-ink"
+          animate={{
+            opacity: [0.65, 1, 1, 0.65],
+          }}
+          transition={{
+            duration: speed,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+        >
+          Loading...
+        </motion.span>
+      )}
     </div>
   );
 }
