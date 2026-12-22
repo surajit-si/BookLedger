@@ -100,8 +100,7 @@ function SearchableCreateSelector({
   };
 
   //? fetch the full option list once, on the first input focus
-  const handleFocus = () => {
-    setIsOpen(true);
+  const triggerLoad = () => {
     if (loadOptions && !didFetch.current) {
       didFetch.current = true;
       setLoading(true);
@@ -117,6 +116,11 @@ function SearchableCreateSelector({
         })
         .finally(() => setLoading(false));
     }
+  };
+
+  const handleFocus = () => {
+    setIsOpen(true);
+    triggerLoad();
   };
 
   return (
@@ -145,7 +149,10 @@ function SearchableCreateSelector({
           ) : (
             <button
               type="button"
-              onClick={() => setIsOpen(!isOpen)}
+              onClick={() => {
+                triggerLoad();
+                setIsOpen(true);
+              }}
               className="px-3 py-2.5 border-l-0 border border-border rounded-r-lg bg-surface text-accent hover:bg-accent/50 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
               aria-label="Toggle search"
             >
