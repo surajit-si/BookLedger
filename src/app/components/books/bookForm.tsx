@@ -4,6 +4,7 @@ import { Check, Loader2, X, Search, Plus } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import type { BookItem } from "./types";
 import { apiFetch } from "@/app/hooks/apiFetch";
+import LoadingSpinner from "../LoadingSpinner";
 
 type BookFormProps = {
   title: string;
@@ -107,7 +108,10 @@ function SearchableCreateSelector({
       .then((fetched) => {
         setItems((prev) => {
           const names = new Set(prev.map((i) => i.name.toLowerCase()));
-          return [...prev, ...fetched.filter((f) => !names.has(f.name.toLowerCase()))];
+          return [
+            ...prev,
+            ...fetched.filter((f) => !names.has(f.name.toLowerCase())),
+          ];
         });
       })
       .catch(() => {
@@ -142,11 +146,8 @@ function SearchableCreateSelector({
             className="flex-1 py-2.5 px-3 border border-border rounded-l-lg text-sm bg-surface placeholder:text-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent"
           />
           {loading ? (
-            <div
-              className="flex items-center justify-center px-3 py-2.5 border-l-0 border border-border rounded-r-lg bg-surface text-muted"
-              aria-label="Loading options"
-            >
-              <Loader2 className="w-4 h-4 animate-spin" />
+            <div className="flex items-center justify-center px-3 py-2.5 border-l-0 border border-border rounded-r-lg bg-surface">
+              <LoadingSpinner size={16} />
             </div>
           ) : (
             <button
@@ -167,7 +168,11 @@ function SearchableCreateSelector({
             disabled={!query.trim() || creating || loading}
             className="px-3 py-2.5 border border-border rounded-lg bg-accent text-white text-xs font-medium hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none"
           >
-            {creating ? <Loader2 className="w-3 h-3 animate-spin" /> : <Plus className="w-3 h-3" />}
+            {creating ? (
+              <Loader2 className="w-3 h-3 animate-spin" />
+            ) : (
+              <Plus className="w-3 h-3" />
+            )}
           </button>
         </div>
         {selected && (
@@ -180,13 +185,15 @@ function SearchableCreateSelector({
             }}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-danger hover:text-danger/80"
             aria-label="Clear selection"
-          >
-            ×
-          </button>
+          ></button>
         )}
         {isOpen && (
           <div className="absolute z-10 w-full mt-1 bg-surface border border-border rounded-lg shadow-md max-h-64 overflow-y-auto">
-            {filtered.length === 0 ? (
+            {loading && filtered.length === 0 ? (
+              <div className="px-3 py-2">
+                <LoadingSpinner size={16} />
+              </div>
+            ) : filtered.length === 0 ? (
               <div className="px-3 py-2 text-sm text-muted">
                 No matches — type above and click + to add
               </div>
