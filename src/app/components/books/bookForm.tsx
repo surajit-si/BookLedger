@@ -260,6 +260,8 @@ export default function BookForm({
     name: string,
     items: Option[],
   ): Promise<Option | null> => {
+    const matchIn = (list: Option[]) =>
+      list.find((i) => i.name.toLowerCase() === name.toLowerCase()) ?? null;
     const fd = new FormData();
     fd.append("name", name);
     const res = await apiFetch("/api/v1/create-auther", {
@@ -268,11 +270,17 @@ export default function BookForm({
     });
     if (res.ok) {
       const body = (await res.json()) as { data: { author: Option } };
-      return body.data.author;
+      //? the route's exists-check is exact-match, so a case-different name
+      //? creates a duplicate row → prefer the stored entry when one matches
+      return matchIn(items) ?? body.data.author;
     }
     if (res.status === 400) {
-      //? name already exists → select the existing entry (case-insensitive match)
-      return items.find((i) => i.name.toLowerCase() === name.toLowerCase()) ?? null;
+      //? name already exists → select the stored entry (case-insensitive match)
+      const existing = matchIn(items);
+      if (existing) return existing;
+      //? in-memory list may be empty (initial fetch failed) → re-fetch and match
+      const fetched = await loadAuthors().catch(() => [] as Option[]);
+      return matchIn(fetched);
     }
     throw new Error(`create-auther ${res.status}`);
   };
@@ -291,6 +299,11 @@ export default function BookForm({
       const data: Omit<BookItem, "id"> = {
         title: form.title.trim(),
         author: selectedAuthor?.name || "",
+        //? send the real DB id when the selection came from the API
+        //? (legacy id 0 sentinels are not sent)
+        ...(selectedAuthor && selectedAuthor.id > 0
+          ? { authorId: selectedAuthor.id }
+          : {}),
         publisher: selectedPublisher?.name || "",
         category: selectedCategory?.name || "",
         quantity: Number(form.quantity) || 1,

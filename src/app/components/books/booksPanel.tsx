@@ -51,6 +51,9 @@ export default function BooksPanel() {
     const fd = new FormData();
     fd.append("title", data.title);
     fd.append("author", data.author || "");
+    if (data.authorId != null) {
+      fd.append("authorId", String(data.authorId));
+    }
     fd.append("publisher", data.publisher || "");
     fd.append("category", data.category || "");
     fd.append("quantity", String(data.quantity || 1));
