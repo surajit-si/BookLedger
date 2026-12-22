@@ -118,7 +118,7 @@ export default function BooksPanel() {
           onClick={() => setShowAddForm(false)}
         >
           <section
-            className="bg-surface rounded-xl border border-border shadow-outer p-6 max-w-lg w-full"
+            className="bg-surface rounded-xl border border-border shadow-outer p-6 max-w-lg w-full max-h-[80vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <BookForm
