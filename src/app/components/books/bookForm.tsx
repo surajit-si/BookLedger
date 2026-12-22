@@ -2,7 +2,6 @@
 
 import { Check, Loader2, X, Search, Plus } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import { apiFetch } from "@/app/hooks/apiFetch";
 import type { BookItem } from "./types";
 
 type BookFormProps = {
@@ -17,60 +16,36 @@ type BookFormProps = {
 
 type Option = { id: number; name: string };
 
-//? parse a list response that may be [...] or { data: [...] }
-async function fetchList(url: string): Promise<Option[]> {
-  const res = await apiFetch(url);
-  if (!res.ok) return [];
-  const json = await res.json();
-  const arr = Array.isArray(json) ? json : (json.data || []);
-  return arr.map((item: any) => ({ id: item.id, name: item.name }));
-}
-
-//? parse a create response that may be {id, name} or { data: {id, name} }
-async function createItem(url: string, name: string): Promise<Option> {
-  const fd = new FormData();
-  fd.append("name", name);
-  const res = await apiFetch(url, { method: "POST", body: fd });
-  if (!res.ok) throw new Error("Failed to create");
-  const json = await res.json();
-  const item = Array.isArray(json) ? json[0] : json.data || json;
-  return { id: item.id, name: item.name || name };
-}
-
 //? reusable searchable selector with inline create
 function SearchableCreateSelector({
   label,
-  resource,
   selected,
   onSelect,
+  loadOptions,
+  createOption,
 }: {
   label: string;
-  resource: "authors" | "publishers" | "categories";
   selected: Option | null;
   onSelect: (item: Option | null) => void;
+  loadOptions?: () => Promise<Option[]>;
+  createOption?: (name: string, items: Option[]) => Promise<Option | null>;
 }) {
   const [query, setQuery] = useState("");
   const [items, setItems] = useState<Option[]>([]);
   const [isOpen, setIsOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [fetchError, setFetchError] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const didFetch = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  const url = `/api/v1/${resource}`;
-
-  //? fetch list when dropdown opens
-  useEffect(() => {
-    if (!isOpen) return;
-    setFetchError(false);
-    fetchList(url)
-      .then(setItems)
-      .catch(() => setFetchError(true));
-  }, [isOpen, url]);
 
   //? close dropdown when clicking anywhere outside this component
   useEffect(() => {
     const onOutsideClick = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
         setIsOpen(false);
       }
     };
@@ -79,7 +54,7 @@ function SearchableCreateSelector({
   }, []);
 
   const filtered = items.filter((i) =>
-    i.name.toLowerCase().includes(query.toLowerCase())
+    i.name.toLowerCase().includes(query.toLowerCase()),
   );
 
   const handleItemClick = (item: Option) => {
@@ -88,20 +63,58 @@ function SearchableCreateSelector({
     onSelect(item);
   };
 
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!query.trim()) return;
-    setCreating(true);
-    try {
-      const created = await createItem(url, query.trim());
-      setItems((prev) => [...prev, created]);
-      setQuery(created.name);
-      setIsOpen(false);
-      onSelect(created);
-    } catch {
-      // backend route may not exist yet; silent fail
-    } finally {
-      setCreating(false);
+  //? locally adopt the typed text as the selection (legacy path) or create via API
+  const handleCreate = async () => {
+    const name = query.trim();
+    if (!name || creating) return;
+    setCreateError(null);
+    if (createOption) {
+      setCreating(true);
+      try {
+        const option = await createOption(name, items);
+        if (option) {
+          setItems((prev) =>
+            prev.some((i) => i.name.toLowerCase() === option.name.toLowerCase())
+              ? prev
+              : [...prev, option],
+          );
+          setQuery(option.name);
+          setIsOpen(false);
+          onSelect(option);
+          return;
+        }
+        setCreateError("Couldn't add that — pick it from the list");
+      } catch {
+        setCreateError("Couldn't add that — try again");
+      } finally {
+        setCreating(false);
+      }
+      return;
+    }
+    //? legacy local-only path (Publisher / Category today)
+    setItems((prev) => [...prev, { id: 0, name }]);
+    setQuery(name);
+    setIsOpen(false);
+    onSelect({ id: 0, name });
+  };
+
+  //? fetch the full option list once, on the first input focus
+  const handleFocus = () => {
+    setIsOpen(true);
+    if (loadOptions && !didFetch.current) {
+      didFetch.current = true;
+      setLoading(true);
+      loadOptions()
+        .then((fetched) => {
+          setItems((prev) => {
+            const names = new Set(prev.map((i) => i.name.toLowerCase()));
+            return [...prev, ...fetched.filter((f) => !names.has(f.name.toLowerCase()))];
+          });
+        })
+        .catch(() => {
+          //? network/auth failure: leave whatever is in the list; the empty-state message covers it
+        })
+        .finally(() => setLoading(false));
     }
   };
 
@@ -117,23 +130,31 @@ function SearchableCreateSelector({
               setQuery(e.target.value);
               setIsOpen(true);
             }}
-            onFocus={() => setIsOpen(true)}
+            onFocus={handleFocus}
             placeholder={`Search or type ${label}…`}
             className="flex-1 py-2.5 px-3 border border-border rounded-l-lg text-sm bg-surface placeholder:text-muted outline-none focus:border-accent focus:ring-1 focus:ring-accent"
           />
-          <button
-            type="button"
-            onClick={() => setIsOpen(!isOpen)}
-            disabled={fetchError}
-            className="px-3 py-2.5 border-l-0 border border-border rounded-r-lg bg-surface text-accent hover:bg-accent/50 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
-            aria-label="Toggle search"
-          >
-            <Search className="w-4 h-4" />
-          </button>
+          {loading ? (
+            <div
+              className="flex items-center justify-center px-3 py-2.5 border-l-0 border border-border rounded-r-lg bg-surface text-muted"
+              aria-label="Loading options"
+            >
+              <Loader2 className="w-4 h-4 animate-spin" />
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsOpen(!isOpen)}
+              className="px-3 py-2.5 border-l-0 border border-border rounded-r-lg bg-surface text-accent hover:bg-accent/50 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-label="Toggle search"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+          )}
           <button
             type="button"
             onClick={handleCreate}
-            disabled={creating || !query.trim()}
+            disabled={!query.trim() || creating || loading}
             className="px-3 py-2.5 border border-border rounded-lg bg-accent text-white text-xs font-medium hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none"
           >
             {creating ? <Loader2 className="w-3 h-3 animate-spin" /> : <Plus className="w-3 h-3" />}
@@ -155,11 +176,7 @@ function SearchableCreateSelector({
         )}
         {isOpen && (
           <div className="absolute z-10 w-full mt-1 bg-surface border border-border rounded-lg shadow-md max-h-64 overflow-y-auto">
-            {fetchError ? (
-              <div className="px-3 py-2 text-sm text-danger">
-                Could not load {label.toLowerCase()}s
-              </div>
-            ) : filtered.length === 0 ? (
+            {filtered.length === 0 ? (
               <div className="px-3 py-2 text-sm text-muted">
                 No matches — type above and click + to add
               </div>
@@ -179,6 +196,7 @@ function SearchableCreateSelector({
           </div>
         )}
       </div>
+      {createError && <p className="text-sm text-danger">{createError}</p>}
     </div>
   );
 }
@@ -200,16 +218,16 @@ export default function BookForm({
     quantity: string;
     isbn: string;
     language: string;
-    publicationYear: string;
   }>({
     title: "",
     quantity: "1",
     isbn: "",
     language: "",
-    publicationYear: "",
   });
   const [selectedAuthor, setSelectedAuthor] = useState<Option | null>(null);
-  const [selectedPublisher, setSelectedPublisher] = useState<Option | null>(null);
+  const [selectedPublisher, setSelectedPublisher] = useState<Option | null>(
+    null,
+  );
   const [selectedCategory, setSelectedCategory] = useState<Option | null>(null);
 
   const selectedBook = books.find((b) => b.id === selectedBookId);
@@ -223,7 +241,6 @@ export default function BookForm({
         quantity: String(book.quantity),
         isbn: book.isbn ?? "",
         language: book.language ?? "",
-        publicationYear: book.publicationYear ?? "",
       });
       setSelectedAuthor(null);
       setSelectedPublisher(null);
@@ -250,7 +267,6 @@ export default function BookForm({
         quantity: Number(form.quantity) || 1,
         isbn: form.isbn.trim() || undefined,
         language: form.language || undefined,
-        publicationYear: form.publicationYear.trim() || undefined,
       };
 
       await onSubmit(data);
@@ -277,9 +293,7 @@ export default function BookForm({
         </button>
       </div>
 
-      {formError && (
-        <p className="mb-4 text-sm text-danger">{formError}</p>
-      )}
+      {formError && <p className="mb-4 text-sm text-danger">{formError}</p>}
 
       {!isEditMode || selectedBook ? (
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -324,9 +338,7 @@ export default function BookForm({
             <input
               type="text"
               value={form.isbn}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, isbn: e.target.value }))
-              }
+              onChange={(e) => setForm((f) => ({ ...f, isbn: e.target.value }))}
               placeholder="ISBN (optional)"
               className={inputClasses}
             />
@@ -350,26 +362,9 @@ export default function BookForm({
             </select>
           </div>
 
-          {/* Publishing Year */}
-          <div>
-            <label className="block text-sm font-medium text-ink mb-1">
-              Publication Year
-            </label>
-            <input
-              type="number"
-              value={form.publicationYear}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, publicationYear: e.target.value }))
-              }
-              placeholder="Year (optional)"
-              className={inputClasses}
-            />
-          </div>
-
           {/* Author */}
           <SearchableCreateSelector
             label="Author"
-            resource="authors"
             selected={selectedAuthor}
             onSelect={setSelectedAuthor}
           />
@@ -377,7 +372,6 @@ export default function BookForm({
           {/* Publisher */}
           <SearchableCreateSelector
             label="Publisher"
-            resource="publishers"
             selected={selectedPublisher}
             onSelect={setSelectedPublisher}
           />
@@ -385,7 +379,6 @@ export default function BookForm({
           {/* Category */}
           <SearchableCreateSelector
             label="Category"
-            resource="categories"
             selected={selectedCategory}
             onSelect={setSelectedCategory}
           />
