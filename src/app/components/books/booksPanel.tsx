@@ -10,8 +10,7 @@ import type { BookItem } from "./types";
 
 const BOOKS_ENDPOINT = "/api/v1/books";
 const GET_BOOKS_ENDPOINT = "/api/v1/get-books";
-//? create-book route not built yet — point this at it when it lands
-const CREATE_BOOK_ENDPOINT = "";
+const CREATE_BOOK_ENDPOINT = "/api/v1/create-book";
 
 export default function BooksPanel() {
   const [books, setBooks] = useState<BookItem[]>([]);
