@@ -48,6 +48,21 @@ export async function POST(req: Request) {
       ? Number(publicationYearRaw)
       : null;
 
+    //? no future publication years
+    if (
+      publicationYear != null &&
+      (Number.isNaN(publicationYear) ||
+        publicationYear > new Date().getFullYear())
+    ) {
+      return NextResponse.json(
+        new ApiError(
+          400,
+          "Publication year must be a whole number not greater than the current year",
+        ),
+        { status: 400 },
+      );
+    }
+
     //? verify the user is logged in and has STAFF or ADMIN role
     const res = await verifyUser();
     if (res.success === false) {

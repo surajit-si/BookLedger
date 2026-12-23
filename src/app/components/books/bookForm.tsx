@@ -13,6 +13,8 @@ type BookFormProps = {
   books: BookItem[];
   selectedBookId?: number | null;
   onSelectedBookIdChange?: (id: number) => void;
+  //? the book to prefill from in edit mode
+  initialBook?: BookItem;
   onDone: () => void;
   onSubmit: (data: Omit<BookItem, "id">) => Promise<void>;
 };
@@ -55,6 +57,13 @@ function SearchableCreateSelector({
     document.addEventListener("mousedown", onOutsideClick);
     return () => document.removeEventListener("mousedown", onOutsideClick);
   }, []);
+
+  //? reflect a pre-selected option (edit mode) into the input so its name shows
+  const selectedId = selected?.id ?? null;
+  useEffect(() => {
+    if (selectedId && selected) setQuery(selected.name);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedId]);
 
   const filtered = items.filter((i) =>
     i.name.toLowerCase().includes(query.toLowerCase()),
@@ -228,23 +237,25 @@ export default function BookForm({
   books,
   selectedBookId,
   onSelectedBookIdChange,
+  initialBook,
   onDone,
   onSubmit,
 }: BookFormProps) {
   const isEditMode = mode === "edit";
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { show: showToast } = useToast();
+  //? in edit mode, the text fields start from the book being edited
   const [form, setForm] = useState<{
     title: string;
     quantity: string;
     isbn: string;
     language: string;
   }>({
-    title: "",
+    title: initialBook?.title ?? "",
     //? default 0 to match the DB default for Book.quantity
-    quantity: "0",
-    isbn: "",
-    language: "",
+    quantity: String(initialBook?.quantity ?? 0),
+    isbn: initialBook?.isbn ?? "",
+    language: initialBook?.language ?? "",
   });
   const [selectedAuthor, setSelectedAuthor] = useState<Option | null>(null);
   const [selectedPublisher, setSelectedPublisher] = useState<Option | null>(
@@ -377,6 +388,30 @@ export default function BookForm({
     }
     throw new Error(`create-category ${res.status}`);
   };
+
+  //? edit mode: preselect author/publisher/category by id, fetching the option
+  //? lists once so the stored names show in the boxes
+  useEffect(() => {
+    if (!initialBook) return;
+    let cancelled = false;
+    const pick = (list: Option[], id?: number) =>
+      list.find((o) => o.id === id) ?? null;
+    void (async () => {
+      const [authors, publishers, categories] = await Promise.all([
+        loadAuthors().catch(() => [] as Option[]),
+        loadPublishers().catch(() => [] as Option[]),
+        loadCategories().catch(() => [] as Option[]),
+      ]);
+      if (cancelled) return;
+      setSelectedAuthor(pick(authors, initialBook.authorId));
+      setSelectedPublisher(pick(publishers, initialBook.publisherId));
+      setSelectedCategory(pick(categories, initialBook.categoryId));
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialBook]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

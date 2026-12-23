@@ -12,12 +12,38 @@ import { useToast } from "@/app/hooks/useToast";
 const BOOKS_ENDPOINT = "/api/v1/books";
 const GET_BOOKS_ENDPOINT = "/api/v1/get-books";
 const CREATE_BOOK_ENDPOINT = "/api/v1/create-book";
+const EDIT_BOOK_ENDPOINT = "/api/v1/edit-book";
+
+//? get-books returns raw Prisma rows (snake_case ids, no name strings); map a
+//? row to the camelCase BookItem the form and list expect. Tolerates either
+//? shape so it keeps working if the route later returns camelCase too.
+type RawBook = {
+  [k: string]: unknown;
+};
+const normalizeBook = (row: RawBook): BookItem => ({
+  id: Number(row.id),
+  title: String(row.title ?? ""),
+  quantity: Number(row.quantity ?? 0),
+  authorId: row.authorId != null ? Number(row.authorId) : row.author_id != null ? Number(row.author_id) : undefined,
+  publisherId: row.publisherId != null ? Number(row.publisherId) : row.publisher_id != null ? Number(row.publisher_id) : undefined,
+  categoryId: row.categoryId != null ? Number(row.categoryId) : row.category_id != null ? Number(row.category_id) : undefined,
+  isbn: row.isbn != null ? String(row.isbn) : undefined,
+  language: row.language != null ? String(row.language) : undefined,
+  publicationYear:
+    row.publicationYear != null
+      ? String(row.publicationYear)
+      : row.publication_year != null
+        ? String(row.publication_year)
+        : undefined,
+});
 
 export default function BooksPanel() {
   const [books, setBooks] = useState<BookItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const { show: showToast } = useToast();
   const [showAddForm, setShowAddForm] = useState(false);
+  //? the book currently being edited; null = no edit form open
+  const [editingBook, setEditingBook] = useState<BookItem | null>(null);
 
   //? silent: true keeps the current list visible while refetching in the background
   const loadBooks = async (silent = false) => {
@@ -25,7 +51,7 @@ export default function BooksPanel() {
       const res = await apiFetch(GET_BOOKS_ENDPOINT);
       if (!res.ok) throw new Error("Failed to load books");
       const data = await res.json();
-      setBooks(data.data ?? []);
+      setBooks((data.data ?? []).map(normalizeBook));
     } catch {
       if (!silent) {
         showToast({
@@ -46,7 +72,7 @@ export default function BooksPanel() {
         const res = await apiFetch(GET_BOOKS_ENDPOINT);
         if (!res.ok) throw new Error("Failed to load books");
         const data = await res.json();
-        setBooks(data.data ?? []);
+        setBooks((data.data ?? []).map(normalizeBook));
       } catch {
         showToast({
           title: "Failed to load books",
@@ -113,6 +139,36 @@ export default function BooksPanel() {
     }
   };
 
+  const handleEdit = async (data: Omit<BookItem, "id">, bookId: number) => {
+    try {
+      const fd = buildBody(data);
+      fd.append("bookId", String(bookId));
+      const res = await apiFetch(EDIT_BOOK_ENDPOINT, {
+        method: "PATCH",
+        body: fd,
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || "Failed to update book");
+      }
+      showToast({
+        title: "Book updated",
+        type: "success",
+        duration: 3000,
+        children: <p>The book was saved successfully.</p>,
+      });
+      setEditingBook(null);
+      await loadBooks(true);
+    } catch (e) {
+      showToast({
+        title: "Couldn't update the book",
+        type: "danger",
+        duration: 3000,
+        children: <p>{e instanceof Error ? e.message : "Please try again."}</p>,
+      });
+    }
+  };
+
   const buttonClasses = () =>
     `flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent border border-border bg-surface text-ink hover:border-accent hover:text-accent`;
 
@@ -159,6 +215,29 @@ export default function BooksPanel() {
         </div>
       )}
 
+      {/* Edit form overlay — pre-filled with the book from the clicked row */}
+      {editingBook && (
+        <div
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setEditingBook(null)}
+        >
+          <section
+            className="bg-surface rounded-xl border border-border shadow-outer p-6 max-w-lg w-full max-h-[80vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <BookForm
+              title="Edit Book"
+              mode="edit"
+              books={books}
+              selectedBookId={editingBook.id}
+              initialBook={editingBook}
+              onDone={() => setEditingBook(null)}
+              onSubmit={(data) => handleEdit(data, editingBook.id)}
+            />
+          </section>
+        </div>
+      )}
+
       {/* Books list */}
       <div className="mt-6">
         {isLoading ? (
@@ -176,14 +255,7 @@ export default function BooksPanel() {
         ) : (
           <BookList
             books={books}
-            onEdit={() => {
-              showToast({
-                title: "Not available",
-                type: "info",
-                duration: 3000,
-                children: <p>Edit book is available via the three-dot menu on each row.</p>,
-              });
-            }}
+            onEdit={(book) => setEditingBook(book)}
             onRemove={() => {
               showToast({
                 title: "Not available",
