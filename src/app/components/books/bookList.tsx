@@ -1,6 +1,6 @@
 "use client";
 
-import { MoreVertical, Pencil, Trash2 } from "lucide-react";
+import { MoreVertical, Pencil, Trash2, RotateCcw, Loader2 } from "lucide-react";
 import { useState } from "react";
 import type { BookItem } from "./types";
 
@@ -11,10 +11,14 @@ export default function BookList({
   books,
   onEdit,
   onRemove,
+  onRefresh,
+  isRefreshing = false,
 }: {
   books: BookItem[];
   onEdit: (book: BookItem) => void;
   onRemove: (book: BookItem) => void;
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
 }) {
   const [open, setOpen] = useState<OpenMenu>(null);
 
@@ -34,9 +38,25 @@ export default function BookList({
 
   return (
     <div className="bg-surface p-6 rounded-xl border border-border shadow-outer">
-      <h3 className="text-lg font-semibold text-ink mb-4">
-        Catalog ({books.length})
-      </h3>
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-lg font-semibold text-ink">
+          Catalog ({books.length})
+        </h3>
+        {onRefresh && (
+          <button
+            onClick={onRefresh}
+            disabled={isRefreshing}
+            className="flex items-center justify-center w-9 h-9 rounded-lg border border-border bg-surface text-ink hover:border-accent hover:text-accent transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            aria-label="Refresh catalog"
+          >
+            {isRefreshing ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <RotateCcw className="w-4 h-4" />
+            )}
+          </button>
+        )}
+      </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>

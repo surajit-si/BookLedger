@@ -20,22 +20,48 @@ const EDIT_BOOK_ENDPOINT = "/api/v1/edit-book";
 type RawBook = {
   [k: string]: unknown;
 };
-const normalizeBook = (row: RawBook): BookItem => ({
-  id: Number(row.id),
-  title: String(row.title ?? ""),
-  quantity: Number(row.quantity ?? 0),
-  authorId: row.authorId != null ? Number(row.authorId) : row.author_id != null ? Number(row.author_id) : undefined,
-  publisherId: row.publisherId != null ? Number(row.publisherId) : row.publisher_id != null ? Number(row.publisher_id) : undefined,
-  categoryId: row.categoryId != null ? Number(row.categoryId) : row.category_id != null ? Number(row.category_id) : undefined,
-  isbn: row.isbn != null ? String(row.isbn) : undefined,
-  language: row.language != null ? String(row.language) : undefined,
-  publicationYear:
-    row.publicationYear != null
-      ? String(row.publicationYear)
-      : row.publication_year != null
-        ? String(row.publication_year)
-        : undefined,
-});
+const normalizeBook = (row: RawBook): BookItem => {
+  //? nested relations (from .include()) come as objects with .name
+  //? older shape / flat responses may have author/publisher/category as strings
+  const authorName =
+    row.author != null && typeof row.author === "object" && "name" in row.author
+      ? String((row.author as { name: string }).name)
+      : row.author != null
+        ? String(row.author)
+        : undefined;
+  const publisherName =
+    row.publisher != null && typeof row.publisher === "object" && "name" in row.publisher
+      ? String((row.publisher as { name: string }).name)
+      : row.publisher != null
+        ? String(row.publisher)
+        : undefined;
+  const categoryName =
+    row.category != null && typeof row.category === "object" && "name" in row.category
+      ? String((row.category as { name: string }).name)
+      : row.category != null
+        ? String(row.category)
+        : undefined;
+
+  return {
+    id: Number(row.id),
+    title: String(row.title ?? ""),
+    quantity: Number(row.quantity ?? 0),
+    authorId: row.authorId != null ? Number(row.authorId) : row.author_id != null ? Number(row.author_id) : undefined,
+    publisherId: row.publisherId != null ? Number(row.publisherId) : row.publisher_id != null ? Number(row.publisher_id) : undefined,
+    categoryId: row.categoryId != null ? Number(row.categoryId) : row.category_id != null ? Number(row.category_id) : undefined,
+    isbn: row.isbn != null ? String(row.isbn) : undefined,
+    language: row.language != null ? String(row.language) : undefined,
+    publicationYear:
+      row.publicationYear != null
+        ? String(row.publicationYear)
+        : row.publication_year != null
+          ? String(row.publication_year)
+          : undefined,
+    author: authorName,
+    publisher: publisherName,
+    category: categoryName,
+  };
+};
 
 export default function BooksPanel() {
   const [books, setBooks] = useState<BookItem[]>([]);
@@ -44,6 +70,8 @@ export default function BooksPanel() {
   const [showAddForm, setShowAddForm] = useState(false);
   //? the book currently being edited; null = no edit form open
   const [editingBook, setEditingBook] = useState<BookItem | null>(null);
+  //? refresh button loading state (for catalog)
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   //? silent: true keeps the current list visible while refetching in the background
   const loadBooks = async (silent = false) => {
@@ -264,6 +292,12 @@ export default function BooksPanel() {
                 children: <p>Remove book is available via the three-dot menu on each row.</p>,
               });
             }}
+            onRefresh={async () => {
+              setIsRefreshing(true);
+              await loadBooks(true);
+              setIsRefreshing(false);
+            }}
+            isRefreshing={isRefreshing}
           />
         )}
       </div>

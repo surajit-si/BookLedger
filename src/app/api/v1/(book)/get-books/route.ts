@@ -14,8 +14,12 @@ export async function GET(req: Request) {
       });
     }
 
-    //? fetch all books
-    const books = await db.orm.public.Book.orderBy((i) => i.title.asc()).all();
+    //? fetch all books with author, publisher, category relations
+    const books = await db.orm.public.Book.orderBy((i) => i.title.asc())
+      .include("author")
+      .include("publisher")
+      .include("category")
+      .all();
 
     //? respond
     return NextResponse.json(new ApiResponse(200, books), { status: 200 });
