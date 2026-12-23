@@ -2,6 +2,7 @@
 
 import { MoreVertical, Pencil, Trash2, RotateCcw, Loader2 } from "lucide-react";
 import { useState } from "react";
+import { useToast } from "@/app/hooks/useToast";
 import type { BookItem } from "./types";
 
 //? fixed position so the menu never gets clipped by the table's overflow-x container
@@ -33,6 +34,8 @@ export default function BookList({
   };
 
   const close = () => setOpen(null);
+
+  const { show: showToast } = useToast();
 
   const activeBook = open ? books.find((b) => b.id === open.id) : undefined;
 
@@ -134,7 +137,27 @@ export default function BookList({
               role="menuitem"
               onClick={() => {
                 close();
-                onRemove(activeBook);
+                showToast({
+                  title: "Delete this book?",
+                  type: "danger",
+                  duration: 0,
+                  children: "This action cannot be undone.",
+                  actions: [
+                    {
+                      label: "Cancel",
+                      variant: "secondary",
+                      onClick: (dismiss) => dismiss(),
+                    },
+                    {
+                      label: "Delete",
+                      variant: "danger",
+                      onClick: (dismiss) => {
+                        dismiss();
+                        onRemove(activeBook);
+                      },
+                    },
+                  ],
+                });
               }}
               className="w-full flex items-center gap-2 px-3 py-2 text-sm text-danger hover:bg-canvas transition-colors cursor-pointer"
             >

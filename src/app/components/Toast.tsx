@@ -5,6 +5,12 @@ import { motion } from "framer-motion";
 
 export type ToastType = "success" | "danger" | "info";
 
+export interface ToastAction {
+  label: string;
+  onClick: (dismiss: () => void) => void;
+  variant?: "primary" | "secondary" | "danger";
+}
+
 export interface ToastProps {
   id?: string;
   type?: ToastType;
@@ -13,6 +19,7 @@ export interface ToastProps {
   duration?: number;
   onClose?: () => void;
   onDismiss?: () => void;
+  actions?: ToastAction[];
 }
 
 export function Toast({
@@ -22,6 +29,7 @@ export function Toast({
   duration = 3000,
   onClose,
   onDismiss,
+  actions,
 }: ToastProps) {
   const [progress, setProgress] = useState(100);
 
@@ -113,6 +121,28 @@ export function Toast({
           style={{ width: `${progress}%` }}
         />
       </div>
+
+      {actions && actions.length > 0 && (
+        <div className="flex items-center justify-end gap-2 pt-2">
+          {actions.map((action, index) => (
+            <button
+              key={index}
+              onClick={() => action.onClick(onDismiss ?? (() => {}))}
+              className={`
+                px-3 py-1.5 rounded-lg text-sm font-medium transition-all
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent
+                ${action.variant === "primary"
+                  ? "bg-accent text-white hover:bg-accent/90"
+                  : action.variant === "danger"
+                  ? "bg-danger text-white hover:bg-danger/90"
+                  : "border border-border text-ink hover:bg-surface/80"}
+              `}
+            >
+              {action.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="text-sm text-gray-600 leading-relaxed">{children}</div>
     </motion.div>

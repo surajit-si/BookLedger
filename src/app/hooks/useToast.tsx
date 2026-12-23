@@ -13,6 +13,12 @@ import { AnimatePresence } from "framer-motion";
 
 export type ToastType = "success" | "danger" | "info";
 
+export interface ToastAction {
+  label: string;
+  onClick: (dismiss: () => void) => void;
+  variant?: "primary" | "secondary" | "danger";
+}
+
 export interface ToastContent {
   id: string;
   type: ToastType;
@@ -20,6 +26,7 @@ export interface ToastContent {
   duration?: number;
   children: ReactNode;
   onClose?: () => void;
+  actions?: ToastAction[];
 }
 
 interface ToastContextType {
@@ -73,6 +80,7 @@ function RenderedToast({
   children,
   onClose,
   dismiss,
+  actions,
 }: {
   id: string;
   type: ToastType;
@@ -81,6 +89,7 @@ function RenderedToast({
   children: React.ReactNode;
   onClose?: () => void;
   dismiss: (id: string) => void;
+  actions?: ToastAction[];
 }) {
   const handleDismiss = useCallback(() => dismiss(id), [dismiss, id]);
 
@@ -97,6 +106,7 @@ function RenderedToast({
       duration={duration}
       onClose={handleClose}
       onDismiss={handleDismiss}
+      actions={actions}
     >
       {children}
     </Toast>
@@ -139,6 +149,7 @@ export function ToastContainer() {
               duration={toast.duration}
               onClose={toast.onClose}
               dismiss={dismiss}
+              actions={toast.actions}
             >
               {toast.children}
             </RenderedToast>

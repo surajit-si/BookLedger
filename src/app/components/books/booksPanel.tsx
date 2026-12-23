@@ -197,6 +197,35 @@ export default function BooksPanel() {
     }
   };
 
+  const handleRemove = async (book: BookItem) => {
+    try {
+      const fd = new FormData();
+      fd.append("bookId", String(book.id));
+      const res = await apiFetch("/api/v1/remove-book", {
+        method: "DELETE",
+        body: fd,
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || "Failed to remove book");
+      }
+      showToast({
+        title: "Book removed",
+        type: "success",
+        duration: 3000,
+        children: <p>The book was deleted successfully.</p>,
+      });
+      await loadBooks(true);
+    } catch (e) {
+      showToast({
+        title: "Couldn't remove the book",
+        type: "danger",
+        duration: 3000,
+        children: <p>{e instanceof Error ? e.message : "Please try again."}</p>,
+      });
+    }
+  };
+
   const buttonClasses = () =>
     `flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent border border-border bg-surface text-ink hover:border-accent hover:text-accent`;
 
@@ -284,14 +313,7 @@ export default function BooksPanel() {
           <BookList
             books={books}
             onEdit={(book) => setEditingBook(book)}
-            onRemove={() => {
-              showToast({
-                title: "Not available",
-                type: "info",
-                duration: 3000,
-                children: <p>Remove book is available via the three-dot menu on each row.</p>,
-              });
-            }}
+            onRemove={handleRemove}
             onRefresh={async () => {
               setIsRefreshing(true);
               await loadBooks(true);
