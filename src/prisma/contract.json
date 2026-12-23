@@ -558,6 +558,13 @@
                   "kind": "scalar"
                 }
               },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "registered_date": {
                 "nullable": false,
                 "type": {
@@ -614,6 +621,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "name": {
+                  "column": "name"
                 },
                 "registered_date": {
                   "column": "registered_date"
@@ -1453,6 +1463,11 @@
                   },
                   "nullable": false
                 },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "registered_date": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -1924,7 +1939,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a03f65382e84562548a5d51cefec9ae96d22e07213520b24c9352739e4a5a3d9"
+    "storageHash": "9b9390a9f06a2c5232a7ed9f9ec58a94f5bf6ed815e508791fff2c34e2ffddfa"
   },
   "execution": {
     "executionHash": "39d997bbc2611c7be00e0556bdd98f4c5fa1f6c92c3125fc70f206e0c3fcd343",

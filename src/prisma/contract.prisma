@@ -20,6 +20,7 @@ model Book {
 model Member {
   id                  Int       @id @default(autoincrement())
   card_number         String    @unique
+  name                String
   user_id             Int
   user                User      @relation(fields: [user_id],references: [id])
   course              String

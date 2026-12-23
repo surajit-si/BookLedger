@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'a03f65382e84562548a5d51cefec9ae96d22e07213520b24c9352739e4a5a3d9'>;
+  StorageHashBase<'9b9390a9f06a2c5232a7ed9f9ec58a94f5bf6ed815e508791fff2c34e2ffddfa'>;
 export type ExecutionHash =
   ExecutionHashBase<'39d997bbc2611c7be00e0556bdd98f4c5fa1f6c92c3125fc70f206e0c3fcd343'>;
 export type ProfileHash =
@@ -388,6 +388,7 @@ export namespace Models {
     card_number: FieldOutputTypes['public']['Member']['card_number'];
     course: FieldOutputTypes['public']['Member']['course'];
     id: FieldOutputTypes['public']['Member']['id'];
+    name: FieldOutputTypes['public']['Member']['name'];
     registered_date: FieldOutputTypes['public']['Member']['registered_date'];
     renewal_date: FieldOutputTypes['public']['Member']['renewal_date'];
     user_id: FieldOutputTypes['public']['Member']['user_id'];
@@ -810,6 +811,12 @@ type ContractBase = Omit<
                     readonly kind: 'function';
                     readonly expression: 'autoincrement()';
                   };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly registered_date: {
@@ -1485,6 +1492,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly registered_date: {
                 readonly nullable: false;
                 readonly type: {
@@ -1524,6 +1535,7 @@ type ContractBase = Omit<
                 readonly card_number: { readonly column: 'card_number' };
                 readonly course: { readonly column: 'course' };
                 readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
                 readonly registered_date: { readonly column: 'registered_date' };
                 readonly renewal_date: { readonly column: 'renewal_date' };
                 readonly user_id: { readonly column: 'user_id' };
